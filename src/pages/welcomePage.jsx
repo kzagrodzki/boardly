@@ -50,8 +50,10 @@ function WelcomePage(){
                     }
                     return(
                         <div className="flex flex-col gap-4"  style={{ marginTop: `${topPadding}px` }} >
-                            <img key={i} src={src} className="w-[250px] h-[333px] rounded-[20px]" />
-                            <img key={i+7} src={images2[i]} className="w-[250px] h-[333px] rounded-[20px]" />
+                            <img key={i} src={src} className="w-[250px] h-[333px] rounded-[20px] opacity-0 animate-fadeUp"
+                                style={{ animationDelay: `${i * 0.12}s` }}/>
+                            <img key={i+7} src={images2[i]} className="w-[250px] h-[333px] rounded-[20px] opacity-0 animate-fadeUp" 
+                                style={{ animationDelay: `${i * 0.12+0.12}s` }}/>
                         </div>
                         );
                 })}
