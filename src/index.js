@@ -1,16 +1,24 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
-import App from './App';
 import reportWebVitals from './reportWebVitals';
-import PostPage from './pages/postPage';
 
+import App from './App';
+import PostPage from './pages/postPage';
+import WelcomePage from "./pages/welcomePage";
+
+import Navbar from './components/navbar';
+
+
+import porsche from "./assets/porsche.jpg";
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
+    {/* <Navbar /> */}
     {/* <App /> */}
-    <PostPage />
+    {/* <PostPage image={porsche} title="Porsche 911" /> */}
+    <WelcomePage />
   </React.StrictMode>
 );
 

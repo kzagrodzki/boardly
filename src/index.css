@@ -4,3 +4,22 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer utilities {
+  @keyframes slider {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  .animate-sliderFast {
+    animation: slider 50s linear infinite;
+  }
+
+  .animate-sliderSlow {
+    animation: slider 70s linear infinite;
+  }
+}
