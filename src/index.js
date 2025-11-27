@@ -6,6 +6,7 @@ import reportWebVitals from './reportWebVitals';
 import App from './App';
 import PostPage from './pages/postPage';
 import WelcomePage from "./pages/welcomePage";
+import CreatePostPage from "./pages/createPostPage"
 
 import Navbar from './components/navbar';
 
@@ -15,8 +16,10 @@ import porsche from "./assets/porsche.jpg";
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <>
-    {/* <Navbar /> */}
-    <WelcomePage />
+    <Navbar/>
+    <CreatePostPage/>
+    {/* <PostPage image={porsche} title={"Porsche 911"}/> */}
+    {/* <WelcomePage /> */}
   </>
 );
 

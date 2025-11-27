@@ -33,9 +33,6 @@ function PostCard({ title, image}) {
         return Math.min(size, y * 0.6) + "px";
     }
 
-    function changeFontSize() {
-      setHover(!hover);
-    }
 
     return (
         <div className="w-[340px] h-[450px] bg-[#DBDBDB50] rounded-[20px] flex items-center justify-center overflow-hidden">

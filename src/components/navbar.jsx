@@ -4,7 +4,7 @@ import notificationIcon from "../assets/notificationsIcon.png";
 
 function Navbar() {
     return (
-    <header className="w-full h-16 bg-white flex items-center justify-between px-9 rounded-b-3xl">
+    <header className="w-full h-16 bg-white flex items-center justify-between px-9 rounded-b-3xl fixed z-50">
         <div className="flex-1 flex  items-center gap-7">
             <a href="" className="font-Outfit font-medium text-lg">Home</a>
             <a href="" className="font-Outfit font-medium text-lg">Explore</a>

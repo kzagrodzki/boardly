@@ -56,6 +56,8 @@ function WelcomePage() {
   const [loaded, setLoaded] = useState(false);
   const [activeCategory, setActiveCategory] = useState(0);
 
+  
+
   const [isChanging, setIsChanging] = useState(false);
   const [direction, setDirection] = useState(1); // 1 prawo, -1 lewo
 
@@ -130,9 +132,13 @@ function WelcomePage() {
 
     setTimeout(() => {
       setActiveCategory(i);
+    }, 300);
+
+    setTimeout(() => {
+      setActiveCategory(i);
       setIsChanging(false);
       startInterval();
-    }, 400);
+    }, 600);
   }
 
 
@@ -141,14 +147,14 @@ function WelcomePage() {
     <>
       {!loaded && (<div/>)}
 
-      <header className="w-full h-[100px] bg-white flex flex-row justify-between items-center px-8 fixed">
-        <h1 className="font-Outfit text-[#9442B4] text-[38px] font-semibold">
+      <header className="w-full h-[100px] bg-white flex flex-row justify-between items-center px-8 fixed z-50">
+        <h1 className="font-Outfit text-[#36004B] text-[38px] font-semibold">
           Board
           <span className="font-thin">ly</span>
         </h1>
 
         <div className="flex gap-4">
-          <button className="bg-[#9442B4] text-white font-Outfit font-bold text-[20px] rounded-[10px] px-5 py-[10px]">
+          <button className="bg-[#36004B] text-white font-Outfit font-bold text-[20px] rounded-[10px] px-5 py-[10px]">
             Zaloguj się
           </button>
           <button className="bg-[#747474] text-white font-Outfit font-bold text-[20px] rounded-[10px] px-5 py-[10px]">
@@ -156,27 +162,27 @@ function WelcomePage() {
           </button>
         </div>
       </header>
-      {
 
-      
-      
-      
-      
-      
-      }
       <main className="h-[300vh]">
+
         <div className="h-screen flex flex-col justify-center items-center overflow-clip">
 
-          <div className="z-20 flex flex-col justify-center items-center absolute top-32">
-            <h1 className="font-Outfit font-semibold text-[81px] leading-none">
-              Znajdź inspirację na
-            </h1>
+          <div className="
+            z-20 flex flex-col items-center 
+            justify-between
+            h-[calc(100vh-128px)]
+            absolute top-32
+            w-full
+          ">
+
+            {/* top section container */}
+            <div className="flex flex-col items-center">
+              <h1 className="font-Outfit font-semibold text-[81px] leading-none">
+                Znajdź inspirację na
+              </h1>
 
               <h1
-                className={`
-                  font-Outfit font-semibold text-[81px] leading-none
-                  
-
+                className={`font-Outfit font-semibold text-[81px] leading-none
                   ${
                     isChanging
                       ? (direction === 1
@@ -185,36 +191,63 @@ function WelcomePage() {
                       : (direction === 1
                           ? "animate-slideInLeft"
                           : "animate-slideInRight")
-                  }
-                `}
-                style={{ color: categoryColor }}
-              >
+                  }`}
+                style={{ color: categoryColor }}>
                 {title}
               </h1>
 
-
-
-            <div className="flex flex-row justify-between mt-6 w-64 ">
-              {[0, 1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  onClick={() => handleCategoryChange(i)}
-                  className={`rounded-full w-6 h-6 cursor-pointer transition-all`}
-                  style={{
-                    backgroundColor:
-                      activeCategory === i ? categoryColor : "#DBDBDB",
-                  }}
-                />
-              ))}
+              <div className="flex flex-row justify-between mt-6 w-64 ">
+                {[0, 1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    onClick={() => handleCategoryChange(i)}
+                    className={`rounded-full w-6 h-6 cursor-pointer transition-all`}
+                    style={{
+                      backgroundColor:
+                        activeCategory === i ? categoryColor : "#DBDBDB",
+                    }}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
 
+              <div className="font-Outfit font-bold text-[35px]  
+              flex
+              justify-center
+              pt-56
+              pb-2
+              w-full 
+              transition-all duration-300
+              bg-[linear-gradient(to_top,rgba(255,255,255,0.9)_20%,rgba(255,255,255,0)_100%)]
+
+              "
+              style={{color: categoryColor}}
+            
+              >
+                <button className="justify-self-end" type="button">Zobacz jak to działa</button>
+              </div>
+
+            </div>
+
+          {PhotosBackground()}
+
+        </div>
+        
+        <div className="h-screen flex flex-col justify-center items-center overflow-clip bg-blue-600">
+        </div>
+      </main>
+    </>
+  );
+
+
+  function PhotosBackground(){
+  return (
 
           <div className={
             `flex gap-4 pt-[450px]
-              transition-all duration-300
               z-10
-              ${isChanging? "animate-fadeDown":"animate-fadeUp"}`}>
+              ${isChanging? "animate-fadeDown":"animate-fadeUp"}
+              `}>
             
             {images1.map((src, i) => {
               if (i < 4) topPadding += 80;
@@ -243,10 +276,14 @@ function WelcomePage() {
             })}
           </div>
 
-        </div>
-      </main>
-    </>
   );
+  }
+
+
 }
+
+
+
+
 
 export default WelcomePage;
