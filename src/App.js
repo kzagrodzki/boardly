@@ -12,8 +12,8 @@ import porsche from "./assets/porsche.jpg";
 
 function App() {
   return (
-    <div className="w-full h-full">
-      <main className="mt-8 flex justify-center items-center align-center flex-wrap gap-8 px-[300px]">
+    <div className="w-full h-full pt-24">
+      <main className="mt-8 flex justify-center items-center align-center flex-wrap gap-8 lg:px-[250px]">
         <PostCard title={"PORSCHE 911"} image={porsche} />
         <PostCard title={"M3"} image={m3} />
         <PostCard title={"MALAGA"} image={malaga} />

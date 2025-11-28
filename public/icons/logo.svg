@@ -1,0 +1,9 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="80" fill="#6734FF"></rect>
+
+  <!-- Material B -->
+  <path fill="#FFFFFF" d="
+    M180 150 h100 a50 50 0 0 1 0 100 h-100 z
+    M180 260 h100 a50 50 0 0 1 0 100 h-100 z
+  "></path>
+</svg>
