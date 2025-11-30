@@ -2,15 +2,14 @@
       const x = element.offsetWidth;
       const y = element.offsetHeight;
 
+      console.log(x, y)
+
       let text, longest, wordCount;
       [text, longest, wordCount] = splitWords(element.innerText);
 
       element.innerText = text;
-      console.log(text)
-      // Dynamiczne dopasowanie czcionki
       const size = x / longest + 20;
-      // return "10000 px";
-      return Math.min(size, y * 0.6) + "px";
+      return Math.min(size) + "px";
   }
 
   function splitWords(text) {
@@ -39,7 +38,7 @@
     transformedWords = words.map(word => {
       let parts;
 
-      if (words.length == 1) {
+      if (words.length === 1) {
         if (word.length < 4) {
           maxLength = Math.max(maxLength, word.length);
           wordCount += 1;

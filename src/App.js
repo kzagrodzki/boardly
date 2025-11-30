@@ -10,20 +10,44 @@ import countach from "./assets/countach.jpg";
 import wlochy from "./assets/wlochy.jpg";
 import porsche from "./assets/porsche.jpg";
 
+import useDeviceType from "./components/deviceType";
+
 function App() {
-  return (
-    <div className="w-full h-full pt-24">
-      <main className="mt-8 flex justify-center items-center align-center flex-wrap gap-8 lg:px-[250px]">
-        <PostCard title={"PORSCHE 911"} image={porsche} />
-        <PostCard title={"M3"} image={m3} />
-        <PostCard title={"MALAGA"} image={malaga} />
-        <PostCard title={"SUPREME"} image={supreme} />
-        <PostCard title={"WŁOCHY"} image={wlochy} />
-        <PostCard title={"COUNTACH"} image={countach} />
-        <PostCard title={"MADAGASKAR"} image={madagaskar} />
-      </main>
+  const items = [
+  { title: "PORSCHE 911", image: porsche },
+  { title: "M3", image: m3 },
+  { title: "MALAGA", image: malaga },
+  { title: "SUPREME", image: supreme },
+  { title: "WŁOCHY", image: wlochy },
+  { title: "COUNTACH", image: countach },
+  { title: "MADAGASKAR", image: madagaskar }
+];
+
+const deviceType=useDeviceType()
+
+const columns =deviceType=="desktop"?3:2;
+const col = Array.from({ length: columns }, () => []);
+
+items.forEach((item, i) => {
+  col[i % columns].push(item);
+});
+
+
+return (
+  <main className="w-full h-full flex justify-center pt-4 lg:pt-24 mb-36">
+    <div className="flex  w-full justify-center px-4 lg:px-0 gap-x-4 lg:gap-x-8 ">
+      
+      {col.map((columnItems, colIndex) => (
+        <div key={colIndex} className="flex flex-col gap-y-4 lg:gap-y-8">
+          {columnItems.map((item, i) => (
+            <PostCard key={i} {...item} mobile={deviceType=="mobile"}/>
+          ))}
+        </div>
+      ))}
+
     </div>
-  );
+  </main>
+);
 }
 
 export default App;

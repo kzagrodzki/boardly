@@ -238,7 +238,7 @@ function WelcomePage() {
         </div>
         
         {/* Next Section Placeholder */}
-        <div className="h-screen flex flex-col justify-center items-center overflow-clip bg-blue-600 hidden md:flex">
+        <div className="h-screen flex flex-col justify-center items-center overflow-clip bg-blue-600 lg:hidden md:flex">
              {/* Content */}
         </div>
       </main>
@@ -292,7 +292,7 @@ function WelcomePage() {
         {/* --- DESKTOP LAYOUT: The Wave (Hidden on Mobile) --- */}
         <div className={`
           hidden md:flex
-          flex gap-4 pt-[450px]
+          lg:flex gap-4 pt-[450px]
           z-10
           ${isChanging ? "animate-fadeDown" : "animate-fadeUp"}
         `}>

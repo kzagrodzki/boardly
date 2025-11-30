@@ -3,12 +3,11 @@ import profilePic from "../assets/profilePic.jpg";
 import notificationIcon from "../assets/notificationsIcon.png";
 
 function Navbar() {
-  const [open, setOpen] = useState(false);
 
   return (
-    <header className="w-full fixed bottom-0 lg:top-0 left-0 z-50 bg-white">
+    <header className="w-full h-min fixed bottom-0 lg:top-0 left-0 z-50 bg-white">
+      
       <div className="hidden lg:flex items-center justify-between px-6 h-16">
-
         <div className="flex items-center gap-6">
           <nav className="flex items-center gap-7 font-Outfit text-lg font-medium ">
             <a>Explore</a>
@@ -17,7 +16,7 @@ function Navbar() {
           </nav>
         </div>
 
-        <div className="flex flex-1 justify-center">
+        <div className="flex flex-1 justify-center ">
           <input
             type="text"
             placeholder="Search for ideas"
@@ -31,18 +30,15 @@ function Navbar() {
           <img src={notificationIcon} className="w-7" />
           <img src={profilePic} className="w-10 h-10 rounded-full" />
         </div>
-
-        
-
     </div>
 
+{/* mobile navbar */}
       <div className="flex items-center  justify-evenly h-16 lg:hidden">
         <img src="/icons/homeIcon.svg" className="w-8"/>
         <img src="/icons/heartOutline.svg" className="w-8"/>
         <img src="/icons/addIcon.svg" className="w-8"/>
         <img src="/icons/notificationOutline.svg" className="w-8"/>
-        <img src={profilePic} className="w-10 h-10 rounded-full" />
-
+        <img src={profilePic} className="w-8 h-8 rounded-full" />
       </div>
     </header>
   );
