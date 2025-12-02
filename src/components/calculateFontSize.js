@@ -1,15 +1,19 @@
- export default function calculateFontSize(element) {
+  export default function calculateFontSize(element, originalText) {
       const x = element.offsetWidth;
       const y = element.offsetHeight;
 
-      console.log(x, y)
+      let [text, longest, wordCount] = splitWords(originalText);
+      
+      const sizeByWidth = (x / longest); 
+      
+      const sizeByHeight = y / wordCount; 
 
-      let text, longest, wordCount;
-      [text, longest, wordCount] = splitWords(element.innerText);
+      const calculatedSize = Math.min(sizeByWidth, sizeByHeight);
 
-      element.innerText = text;
-      const size = x / longest + 20;
-      return Math.min(size) + "px";
+      return {
+        size: calculatedSize,
+        transformedText: text.toUpperCase()
+      };
   }
 
   function splitWords(text) {
@@ -61,8 +65,8 @@
       });
 
       wordCount = parts.length;
-      return parts.join(" ");
+      return parts.join("\n");
     });
 
-    return [transformedWords.join(" "), maxLength, wordCount];
+    return [transformedWords.join("\n"), maxLength, wordCount];
   }

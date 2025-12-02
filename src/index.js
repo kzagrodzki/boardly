@@ -6,6 +6,7 @@ import reportWebVitals from './reportWebVitals';
 import App from './App';
 import PostPage from './pages/postPage';
 import WelcomePage from "./pages/welcomePage";
+// import WelcomePage from "./pages/welcomePageCopy";
 import CreatePostPage from "./pages/createPostPage"
 
 import Navbar from './components/navbar';
@@ -15,11 +16,11 @@ import BoardlyLogo from './components/boardlyLogo';
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <>
-    <Navbar/>
+    {/* <Navbar/> */}
     {/* <CreatePostPage/> */}
     {/* <PostPage image={porsche} title={"Porsche 911"}/> */}
-    {/* <WelcomePage /> */}
-    <App/>
+    <WelcomePage />
+    {/* <App/> */}
     {/* <BoardlyLogo/> */}
   </>
 );

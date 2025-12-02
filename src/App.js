@@ -1,4 +1,4 @@
-import React from "react";
+import React,{useMemo} from "react";
 
 import PostCard from "./components/postCard";
 
@@ -20,28 +20,38 @@ function App() {
   { title: "SUPREME", image: supreme },
   { title: "WŁOCHY", image: wlochy },
   { title: "COUNTACH", image: countach },
-  { title: "MADAGASKAR", image: madagaskar }
+  { title: "MADAGASKAR", image: madagaskar },
+  { title: "essa co tam xd xd xd", image: madagaskar },
 ];
+
+
 
 const deviceType=useDeviceType()
 
-const columns =deviceType=="desktop"?3:2;
-const col = Array.from({ length: columns }, () => []);
+const columnsData = useMemo(() => {
+    const numColumns = deviceType === "mobile" ? 2 : 3;
+    const cols = Array.from({ length: numColumns }, () => []);
 
-items.forEach((item, i) => {
-  col[i % columns].push(item);
-});
+    items.forEach((item, i) => {
+      cols[i % numColumns].push(item);
+    });
+    
+    return cols;
+}, [deviceType]);
 
 
 return (
-  <main className="w-full h-full flex justify-center pt-4 lg:pt-24 mb-36">
-    <div className="flex  w-full justify-center px-4 lg:px-0 gap-x-4 lg:gap-x-8 ">
-      
-      {col.map((columnItems, colIndex) => (
-        <div key={colIndex} className="flex flex-col gap-y-4 lg:gap-y-8">
-          {columnItems.map((item, i) => (
-            <PostCard key={i} {...item} mobile={deviceType=="mobile"}/>
-          ))}
+  <main className="w-full h-full flex justify-center pt-3 lg:pt-24 mb-36">
+    <div className="flex  w-full justify-center
+    
+    gap-x-3 px-3
+    lg:px-0  lg:gap-x-8">
+
+      {columnsData.map((columnItems, colIndex) => (
+        <div key={colIndex} className="flex flex-1 w-0 lg:flex-none lg:w-auto flex-col gap-y-3 lg:gap-y-8">
+            {columnItems.map((item, i) => (
+            <PostCard key={i} {...item} deviceType={deviceType}/>
+            ))}
         </div>
       ))}
 

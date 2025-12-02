@@ -8,7 +8,8 @@ function Navbar() {
     <header className="w-full h-min fixed bottom-0 lg:top-0 left-0 z-50 bg-white">
       
       <div className="hidden lg:flex items-center justify-between px-6 h-16">
-        <div className="flex items-center gap-6">
+        
+        <div className="flex flex-1 items-center gap-6 ">
           <nav className="flex items-center gap-7 font-Outfit text-lg font-medium ">
             <a>Explore</a>
             <a>Create</a>
@@ -26,7 +27,7 @@ function Navbar() {
         </div>
 
 
-        <div className="flex items-center gap-6">
+        <div className="flex flex-1 justify-end items-center gap-6">
           <img src={notificationIcon} className="w-7" />
           <img src={profilePic} className="w-10 h-10 rounded-full" />
         </div>

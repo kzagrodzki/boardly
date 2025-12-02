@@ -12,12 +12,22 @@ export default function useDeviceType() {
   const [deviceType, setDeviceType] = useState(getDeviceType());
 
   useEffect(() => {
+    let timeoutId;
+
     const handleResize = () => {
-      setDeviceType(getDeviceType());
+      clearTimeout(timeoutId);
+      
+      timeoutId = setTimeout(() => {
+        setDeviceType(getDeviceType());
+      }, 150);
     };
 
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      clearTimeout(timeoutId);
+    };
   }, []);
 
   return deviceType;
