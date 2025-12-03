@@ -45,10 +45,10 @@ return (
     <div className="flex  w-full justify-center
     
     gap-x-3 px-3
-    lg:px-0  lg:gap-x-8">
+    lg:px-8  lg:gap-x-8">
 
       {columnsData.map((columnItems, colIndex) => (
-        <div key={colIndex} className="flex flex-1 w-0 lg:flex-none lg:w-auto flex-col gap-y-3 lg:gap-y-8">
+        <div key={colIndex} className="flex flex-1 w-0 lg:max-w-[340px] flex-col gap-y-3 lg:gap-y-8">
             {columnItems.map((item, i) => (
             <PostCard key={i} {...item} deviceType={deviceType}/>
             ))}

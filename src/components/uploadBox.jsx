@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import PostCardUpload from "./postCardUpload";
+import PostCard from "./postCard";
 
 function UploadBox({ title, isOn }) {
   const [image, setImage] = useState(null);
@@ -59,7 +59,7 @@ function UploadBox({ title, isOn }) {
     />
 
     {(image&&isOn&&title)? 
-      <PostCardUpload image={image} title={title} size={'w-full h-full'}/>
+      <PostCard image={image} title={title} deviceType={"desktop"}/>
       :
       image?
       (

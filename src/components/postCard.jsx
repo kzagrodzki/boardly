@@ -31,7 +31,7 @@ function PostCard({ title, image, deviceType}) {
         const { size, transformedText } = calculateFontSize(h3Ref.current, title);
         
         //liczby 20 i 8 zostały wybrane na podstawie analizy wielu słów
-        const deviceRelativeSize=(deviceType=="desktop")?20+size:8+size
+        const deviceRelativeSize=(deviceType=="desktop")?16+size:8+size
 
         console.log(deviceRelativeSize)
 
@@ -42,16 +42,8 @@ function PostCard({ title, image, deviceType}) {
 
       
     return (
-        <div className="bg-[#DBDBDB50] flex w-full lg:w-[340px] rounded-[20px] items-center justify-center overflow-hidden lg:cursor-pointer"
-        style={deviceType=="mobile"?
-          //wyswietlanie na telefonie
-          {aspectRatio: 1 / imgRatio}:
-          deviceType=="tablet"?
-          //wyswietlanie na tablecie
-          {aspectRatio: 1 / imgRatio}:
-          //wyswietlanie na desktop
-          {height:340*imgRatio+"px"}
-        }
+        <div className="bg-[#DBDBDB50] flex w-full rounded-[20px] items-center justify-center overflow-hidden lg:cursor-pointer"
+        style={{aspectRatio: 1 / imgRatio}}
         >
       
             <h3 ref={h3Ref} 
