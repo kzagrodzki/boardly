@@ -1,68 +1,90 @@
-import React from 'react'
-import { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import calculateFontSize from './calculateFontSize';
 
+const baseWidth=600; 
 
-function PostCard({ title, image, deviceType}) {
-    const h3Ref = useRef(null);
-    const [fontSize, setFontSize] = useState();
-    const [displayedTitle, setDisplayedTitle] = useState(title.toUpperCase());
+const sizeCache = new Map();
 
-    const [imgRatio, setImgRatio] = useState(null);
+function PostCard({ title, image }) {
+    const cardRef = useRef(null);
+    const [scale, setScale] = useState(1);
+    const [imgRatio, setImgRatio] = useState(null); 
     
-
     useEffect(() => {
       if (!image) return;
-
       const img = new Image();
       img.src = image;
       img.onload = () => {
-        const ratio = img.height / img.width;
-        setImgRatio(ratio);
+        setImgRatio(img.height / img.width);
+        console.log(img.height / img.width)
       };
+    }, [image]);
 
-    }, []);
 
-    
+    let fontSize, displayedTitle, baseHeight;
+
+    if (!imgRatio) {
+        fontSize = undefined;
+        displayedTitle = title.toUpperCase();
+        baseHeight = 'auto';
+    } else {
+        const calculatedHeight = baseWidth * imgRatio;
+        const cacheKey = `${title}-${imgRatio}`;
+
+        if (sizeCache.has(cacheKey)) {
+            const cached = sizeCache.get(cacheKey);
+            fontSize = cached.size + "px";
+            displayedTitle = cached.transformedText;
+        } else {
+            const { size, transformedText } = calculateFontSize(baseWidth, calculatedHeight, title);
+            
+            sizeCache.set(cacheKey, { size, transformedText });
+            
+            fontSize = size + "px";
+            displayedTitle = transformedText;
+        }
+        baseHeight = `${calculatedHeight}px`;
+    }
 
     useEffect(() => {
-        if (!h3Ref.current || imgRatio == null) return; 
-
-        const { size, transformedText } = calculateFontSize(h3Ref.current, title);
-        
-        //liczby 20 i 8 zostały wybrane na podstawie analizy wielu słów
-        const deviceRelativeSize=(deviceType=="desktop")?16+size:8+size
-
-        console.log(deviceRelativeSize)
-
-        setFontSize(deviceRelativeSize+"px");
-        setDisplayedTitle(transformedText); 
-        
-    }, [imgRatio, deviceType]);
+        if (!cardRef.current) return;
+        const observer = new ResizeObserver((entries) => {
+            for (let entry of entries) {
+                setScale(entry.contentRect.width / baseWidth);
+            }
+        });
+        observer.observe(cardRef.current);
+        return () => observer.disconnect();
+    }, []);
 
       
     return (
-        <div className="bg-[#DBDBDB50] flex w-full rounded-[20px] items-center justify-center overflow-hidden lg:cursor-pointer"
-        style={{aspectRatio: 1 / imgRatio}}
-        >
-      
-            <h3 ref={h3Ref} 
+        <div 
+        ref={cardRef} 
+        className="bg-[#DBDBDB50] flex w-full rounded-[20px] items-center justify-center overflow-hidden cursor-pointer"
+        style={{aspectRatio: 1 / (imgRatio || 1.3) }}>
+            <h3 
             className="
-                px-2 lg:px-0
                 text-opacity-70 lg:text-opacity-0
                 whitespace-pre-wrap
-
                 lg:hover:text-opacity-100 lg:hover:bg-clip-content
-
-                w-full h-full flex text-center break-words items-center justify-center
+                flex text-center break-words items-center justify-center
                 font-Outfit font-extrabold text-[#ffffff] 
                 bg-cover bg-center lg:bg-clip-text " 
-                 style={{fontSize: fontSize, lineHeight:'75%', backgroundImage:`url(${image})`}}>
+                 style={{
+                     fontSize: fontSize, 
+                     lineHeight:'75%', 
+                     backgroundImage:`url(${image})`,
+                     width: `${baseWidth}px`,
+                     height: baseHeight, 
+                     transform: `scale(${scale})`,
+                     transformOrigin: 'center center',
+                     flexShrink: 0 
+                 }}>
             {displayedTitle}
             </h3>
         </div>
-
   );
 }
 
-export default PostCard;
+export default React.memo(PostCard);

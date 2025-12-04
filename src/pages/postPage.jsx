@@ -29,7 +29,7 @@ function PostPage({ title, image}) {
         { title: "WŁOCHY", image: wlochy },
         { title: "COUNTACH", image: countach },
         { title: "MADAGASKAR", image: madagaskar },
-        { title: "Włochy", image: wlochy3 },
+        { title: "WŁOCHY", image: wlochy3 },
     ];
 
     const itemTest=items[1]
@@ -58,24 +58,24 @@ function PostPage({ title, image}) {
 
         return (
         <main className="w-full">
-            <div className='flex flex-col items-center justify-between pt-2 lg:pt-20'>
+            <div className='flex flex-col min-h-[55vh] lg:min-h-0 items-center justify-between pt-2 lg:pt-20'>
                 <div className='flex flex-col items-center px-2 lg:px-0 gap-y-2'>
 
-                    <img src={itemTest.image} className="max-h-[67.5vh] lg:max-w-none lg:h-[700px] rounded-[20px]"/>
+                    <img src={itemTest.image} className="
+                    max-h-[67.5vh] 
+                    lg:max-w-none lg:h-[700px] 
+                    rounded-[20px]"/>
 
-                    <div className='bg-[#F0F0F0] rounded-[20px] w-[95vw] lg:w-full lg:min-w-80 lg:gap-x-24 p-4 lg:p-6 font-Outfit flex-row flex justify-between items-center text-[32px] lg:text-[42px] leading-[80%] '>
+                    <div className='bg-[#EBEBEB] rounded-[20px] w-full min-w-[85vw] lg:min-w-80 lg:gap-x-24 p-4 lg:p-6 font-Outfit flex-row flex justify-between items-center text-[25px] lg:text-[36px] leading-[80%] '>
                         <div className='flex flex-col'>
                             <span className='font-bold'>{itemTest.title}</span>                                        
-                            <span className='font-light'>@mlodziak</span>
+                            <span className='font-light cursor-pointer'>@mlodziak</span>
                         </div>
                         <div className='flex flex-row items-center'>
                             <span className='font-semibold'>521</span>
                             <img src={displayedHeart} onClick={ToggleLike} className='h-11 cursor-pointer'/>
                         </div>
                     </div>
-
-                    
-
                 </div>
 
             </div>

@@ -1,117 +1,147 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef } from "react";
+// Upewnij się, że masz zainstalowane react-icons: npm install react-icons
+// import { FiMenu } from 'react-icons/fi'; 
+// import { FaGithub } from 'react-icons/fa'; 
 
-// --- Funkcje pomocnicze ---
 function importAll(r) {
   return r.keys().map(r);
 }
 
-// Zakładam, że ścieżki i pliki istnieją jak w oryginale
+// --- IMPORT ZDJĘĆ (Zgodnie z Twoją strukturą folderów) ---
+// Zakładamy, że webpack/konfiguracja pozwala na require.context
 const travel1 = importAll(require.context('/public/welcomePage/podroze/1', false, /\.(png|jpe?g|svg)$/));
 const travel2 = importAll(require.context('/public/welcomePage/podroze/2', false, /\.(png|jpe?g|svg)$/));
+
 const home1 = importAll(require.context('/public/welcomePage/dom/1', false, /\.(png|jpe?g|svg)$/));
 const home2 = importAll(require.context('/public/welcomePage/dom/2', false, /\.(png|jpe?g|svg)$/));
+
 const food1 = importAll(require.context('/public/welcomePage/jedzenie/1', false, /\.(png|jpe?g|svg)$/));
 const food2 = importAll(require.context('/public/welcomePage/jedzenie/2', false, /\.(png|jpe?g|svg)$/));
+
 const fashion1 = importAll(require.context('/public/welcomePage/moda/1', false, /\.(png|jpe?g|svg)$/));
 const fashion2 = importAll(require.context('/public/welcomePage/moda/2', false, /\.(png|jpe?g|svg)$/));
 
-function WelcomePage() {
-  // --- Dane (Memoizowane dla wydajności) ---
-  const categories = useMemo(() => [
-    {
-      title: "wyjazd za granicę",
-      description: "Odkrywaj nowe miejsca i planuj podróże marzeń.",
-      images1: travel1,
-      images2: travel2,
-      categoryColor: "#3CC4FE",
-      bgColor: "#EAF9FF" // Jasne tło dla sekcji info
-    },
-    {
-      title: "wykończenie wnętrza",
-      description: "Znajdź inspiracje do swojego domu i ogrodu.",
-      images1: home1,
-      images2: home2,
-      categoryColor: "#C1AC8E",
-      bgColor: "#F7F3EB"
-    },
-    {
-      title: "podanie swoich przepisów",
-      description: "Zbieraj przepisy na pyszne dania i desery.",
-      images1: food1,
-      images2: food2,
-      categoryColor: "#92101B",
-      bgColor: "#FFEBEB"
-    },
-    {
-      title: "swój styl ubioru",
-      description: "Eksperymentuj z modą i znajdź swój unikalny look.",
-      images1: fashion1,
-      images2: fashion2,
-      categoryColor: "#58523A",
-      bgColor: "#F5F5F0"
-    }
-  ], []);
+// --- KONFIGURACJA KATEGORII GÓRNEJ SEKCJI ---
+const categories = [
+  {
+    title: "wyjazd za granicę",
+    images1: travel1,
+    images2: travel2,
+    categoryColor: "#3CC4FE"
+  },
+  {
+    title: "wykończenie wnętrza",
+    images1: home1,
+    images2: home2,
+    categoryColor: "#C1AC8E"
+  },
+  {
+    title: "podanie swoich przepisów",
+    images1: food1,
+    images2: food2,
+    categoryColor: "#92101B"
+  },
+  {
+    title: "swój styl ubioru",
+    images1: fashion1,
+    images2: fashion2,
+    categoryColor: "#58523A"
+  }
+];
 
-  // --- Stan i Refs ---
+// --- PRZYGOTOWANIE ZDJĘĆ DO DOLNYCH SEKCJI ---
+// Wybieramy zdjęcia z zaimportowanych już folderów, zamiast picsum.photos
+
+// Sekcja "Odkrywaj": Miks jedzenia i mody (6 zdjęć)
+// Bierzemy np. 3 ostatnie zdjęcia z food1 i 3 ostatnie z fashion1
+const discoverImages = [
+  food1[4], fashion1[4], food1[5],
+  fashion1[5], food1[6], fashion1[6]
+];
+
+// Sekcja "Zapisuj": Miks domu i podróży (4 zdjęcia)
+// Bierzemy zdjęcia z drugich folderów (home2, travel2)
+const saveImages = [
+  home2[0], travel2[0],
+  home2[1], travel2[1]
+];
+
+// Zdjęcie do sekcji Portfolio (np. ładne wnętrze jako tło/przykład)
+const portfolioImage = home1[2]; 
+
+
+function WelcomePage() {
+  let topPadding = 0;
+
   const intervalRef = useRef(null);
+
   const [loaded, setLoaded] = useState(false);
   const [activeCategory, setActiveCategory] = useState(0);
+
   const [isChanging, setIsChanging] = useState(false);
-  const [direction, setDirection] = useState(1);
+  const [direction, setDirection] = useState(1); // 1 prawo, -1 lewo
+
   const activeCategoryRef = useRef(activeCategory);
 
   const { title, images1, images2, categoryColor } = categories[activeCategory];
 
-  // --- Efekty ---
-  
-  // Preloading zdjęć
+
+  // --- ŁADOWANIE ZDJĘĆ (PRELOAD) ---
   useEffect(() => {
+    // Łączymy wszystkie tablice zdjęć, aby upewnić się, że wszystko jest w cache
     const allImages = [
-      ...travel1, ...travel2, ...home1, ...home2,
-      ...food1, ...food2, ...fashion1, ...fashion2
+      ...travel1, ...travel2,
+      ...home1, ...home2,
+      ...food1, ...food2,
+      ...fashion1, ...fashion2
+      // discoverImages i saveImages są podzbiorami powyższych, więc nie musimy ich dodawać oddzielnie
     ];
+
     let loadedCount = 0;
-    
-    // Optymalizacja: Jeśli nie ma zdjęć, od razu ustaw loaded
     if (allImages.length === 0) {
         setLoaded(true);
         return;
     }
 
     allImages.forEach((src) => {
+      if(!src) { // zabezpieczenie przed undefined
+          loadedCount++;
+          return;
+      }
       const img = new Image();
       img.src = src;
       img.onload = img.onerror = () => {
         loadedCount++;
-        if (loadedCount === allImages.length) setLoaded(true);
+        if (loadedCount >= allImages.length) {
+          setLoaded(true);
+        }
       };
     });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Synchronizacja Ref
+  }, []);
+  
+  // --- AUTOSLIDE LOGIC ---
   useEffect(() => {
     activeCategoryRef.current = activeCategory;
   }, [activeCategory]);
 
-  // Autoslide Interval
+
   useEffect(() => {
     startInterval();
     return () => stopInterval();
   }, []);
 
   function startInterval() {
-    stopInterval(); // Safety clear
     intervalRef.current = setInterval(() => {
       setActiveCategory(prev => {
         let next = prev === 3 ? 0 : prev + 1;
         handleCategoryChange(next);
-        return prev; // Stan zaktualizuje się w handleCategoryChange timeout
+        return prev;
       });
     }, 8000);
   }
 
   function stopInterval() {
-    if (intervalRef.current) {
+    if(intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
     }
@@ -122,258 +152,300 @@ function WelcomePage() {
     if (i === current || isChanging) return;
 
     stopInterval();
+
     setDirection(i > current ? 1 : -1);
     setIsChanging(true);
 
-    // Sekwencja animacji
     setTimeout(() => {
       setActiveCategory(i);
     }, 300);
 
     setTimeout(() => {
       setIsChanging(false);
-      startInterval(); // Restart po zakończeniu animacji
+      startInterval();
     }, 600);
   }
-  
-  const scrollToContent = () => {
-    const contentElement = document.getElementById('content-start');
-    if(contentElement) contentElement.scrollIntoView({ behavior: 'smooth' });
-  };
 
-  // --- Render ---
+  // Komponent tła zdjęciowego (GÓRA STRONY)
+  function PhotosBackground() {
+    topPadding = 0; 
+    return (
+      <div className={
+        `flex gap-4 pt-[300px] md:pt-[400px] lg:pt-[450px]
+          z-10
+          ${isChanging ? "animate-fadeDown" : "animate-fadeUp"}
+          transition-transform duration-600 ease-in-out
+          scale-75 md:scale-90 lg:scale-100 
+        `}>
+        
+        {images1.map((src, i) => {
+          if (i < 4) topPadding += 60;
+          else topPadding -= 60;
 
-  if (!loaded) return <div className="h-screen w-full bg-white animate-pulse" />; // Prosty loader
+          // Wyświetlamy tylko jeśli mamy zdjęcie (zabezpieczenie)
+          if (!src || !images2[i]) return null;
+
+          return (
+            <div
+              key={i}
+              className="flex flex-col gap-4 hidden md:flex" 
+              style={{ marginTop: `${topPadding}px` }}
+            >
+              <img
+                src={src}
+                className={`w-[200px] lg:w-[250px] h-[266px] lg:h-[333px] rounded-[20px] opacity-0 animate-fadeUp object-cover`}
+                style={{ animationDelay: `${i * 0.1}s` }}
+                alt=""
+              />
+              <img
+                src={images2[i]}
+                className={`w-[200px] lg:w-[250px] h-[266px] lg:h-[333px] rounded-[20px] opacity-0 animate-fadeUp object-cover`}
+                style={{ animationDelay: `${i * 0.1 + 0.3}s` }}
+                alt=""
+              />
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <>
-      {/* HEADER - Responsywny */}
-      <header className="w-full h-[80px] lg:h-[100px] bg-white flex flex-row justify-between items-center px-4 lg:px-8 fixed z-50 shadow-sm lg:shadow-none transition-all">
-        <h1 className="font-Outfit text-[#620a85] text-[28px] lg:text-[38px] font-semibold flex items-center">
-          Board<span className="font-thin">ly</span>
+      {!loaded && (<div className="fixed inset-0 bg-white z-50 flex items-center justify-center font-Outfit text-xl text-[#620a85]">Ładowanie inspiracji...</div>)}
+
+      {/* HEADER */}
+      <header className="w-full h-[80px] md:h-[100px] bg-white flex flex-row justify-between items-center px-4 md:px-8 fixed z-50 shadow-sm transition-all">
+        <h1 className="font-Outfit text-[#620a85] text-[28px] md:text-[38px] font-semibold cursor-pointer">
+          Board
+          <span className="font-thin">ly</span>
         </h1>
 
-        <div className="flex gap-2 lg:gap-4">
-          <button className="bg-[#620a85] text-white font-Outfit font-bold text-sm lg:text-[20px] rounded-[10px] px-3 lg:px-5 py-2 lg:py-[10px] hover:bg-[#50086b] transition-colors">
+        {/* Mobile Menu Icon */}
+        <div className="md:hidden">
+          <button className="text-[#620a85] text-3xl focus:outline-none p-2">
+            {/* <FiMenu /> */}
+          </button>
+        </div>
+
+        {/* Desktop Buttons */}
+        <div className="hidden md:flex gap-4">
+          <button className="bg-[#620a85] text-white font-Outfit font-bold text-[16px] md:text-[20px] rounded-[10px] px-4 md:px-5 py-[8px] md:py-[10px] hover:bg-[#50086d] transition-colors shadow-md hover:shadow-lg">
             Zaloguj się
           </button>
-          <button className="bg-[#E2E2E2] text-black lg:bg-[#747474] lg:text-white font-Outfit font-bold text-sm lg:text-[20px] rounded-[10px] px-3 lg:px-5 py-2 lg:py-[10px] hover:bg-[#d1d1d1] lg:hover:bg-[#5e5e5e] transition-colors">
+          <button className="bg-[#747474] text-white font-Outfit font-bold text-[16px] md:text-[20px] rounded-[10px] px-4 md:px-5 py-[8px] md:py-[10px] hover:bg-[#636363] transition-colors shadow-md hover:shadow-lg">
             Zarejestruj się
           </button>
         </div>
       </header>
 
-      <main className="w-full overflow-x-hidden">
-        
-        {/* HERO SECTION */}
-        <div className="h-screen relative flex flex-col items-center justify-start overflow-hidden pt-32 lg:pt-0">
-            
-            {/* Tekst Hero */}
-            <div className="z-20 flex flex-col items-center justify-center w-full mt-8 lg:mt-32 px-4 text-center">
-              <h1 className="font-Outfit font-semibold text-4xl sm:text-5xl md:text-6xl lg:text-[81px] leading-tight text-gray-800">
+      <main className="bg-white">
+
+        {/* --- SEKCJA HERO (Bez zmian w designie desktop, responsywna na mobile) --- */}
+        <div id="hero-section" className="h-screen flex flex-col justify-center items-center overflow-hidden relative">
+          <div className="
+            z-20 flex flex-col items-center 
+            justify-between
+            h-[calc(100vh-128px)]
+            absolute top-24 md:top-32
+            w-full
+            pointer-events-none 
+          ">
+            {/* Tytuły */}
+            <div className="flex flex-col items-center pointer-events-auto text-center px-4">
+              <h1 className="font-Outfit font-semibold text-[42px] md:text-[64px] lg:text-[81px] leading-tight md:leading-none text-gray-800 transition-all">
                 Znajdź inspirację na
               </h1>
 
               <h1
-                className={`font-Outfit font-semibold text-4xl sm:text-5xl md:text-6xl lg:text-[81px] leading-tight min-h-[1.2em]
-                  ${isChanging
-                      ? (direction === 1 ? "animate-slideOutRight" : "animate-slideOutLeft")
-                      : (direction === 1 ? "animate-slideInLeft" : "animate-slideInRight")
+                className={`font-Outfit font-semibold text-[42px] md:text-[64px] lg:text-[81px] leading-tight md:leading-none
+                  transition-colors duration-300
+                  ${
+                    isChanging
+                      ? (direction === 1
+                          ? "animate-slideOutRight"
+                          : "animate-slideOutLeft")
+                      : (direction === 1
+                          ? "animate-slideInLeft"
+                          : "animate-slideInRight")
                   }`}
-                style={{ color: categoryColor }}
-              >
+                style={{ color: categoryColor }}>
                 {title}
               </h1>
 
               {/* Kropki nawigacji */}
-              <div className="flex flex-row justify-center gap-3 mt-6 lg:mt-8">
-                {categories.map((_, i) => (
-                  <div
+              <div className="flex flex-row justify-center gap-3 md:gap-4 mt-6 w-full md:w-64 ">
+                {[0, 1, 2, 3].map((i) => (
+                  <button
                     key={i}
                     onClick={() => handleCategoryChange(i)}
-                    className={`rounded-full w-3 h-3 lg:w-4 lg:h-4 cursor-pointer transition-all duration-300`}
+                    className={`rounded-full w-3 h-3 md:w-6 md:h-6 cursor-pointer transition-all duration-300 focus:outline-none hover:scale-125`}
                     style={{
-                      backgroundColor: activeCategory === i ? categoryColor : "#DBDBDB",
-                      transform: activeCategory === i ? 'scale(1.2)' : 'scale(1)'
+                      backgroundColor:
+                        activeCategory === i ? categoryColor : "#DBDBDB",
                     }}
                   />
                 ))}
               </div>
             </div>
 
-            {/* Background Grid */}
-            <PhotosBackground 
-                images1={images1} 
-                images2={images2} 
-                isChanging={isChanging} 
-            />
-
-            {/* Przycisk na dole Hero */}
-            <div className={`
-              absolute bottom-0 w-full z-30 pb-8 pt-20
-              flex justify-center 
-              bg-[linear-gradient(to_top,#ffffff_40%,rgba(255,255,255,0)_100%)]
-            `}>
-                <button 
-                  onClick={scrollToContent}
-                  className="animate-bounce font-Outfit font-bold text-xl lg:text-[24px] flex flex-col items-center gap-2 transition-colors duration-300"
-                  style={{ color: categoryColor }}
-                >
-                  <span>Zobacz jak to działa</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="currentColor" className="w-6 h-6">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                  </svg>
-                </button>
-            </div>
-        </div>
-
-        {/* CONTENT SECTIONS (Pinterest Style) */}
-        <div id="content-start">
-            {categories.map((cat, index) => (
-                <InfoSection key={index} data={cat} index={index} />
-            ))}
-        </div>
-        
-        {/* Call to Action Footer */}
-        <div className="w-full h-[50vh] bg-[#620a85] relative flex flex-col items-center justify-center text-center px-4 overflow-hidden">
-             {/* Ozdobne tło (opcjonalne) */}
-             <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
-             
-             <h2 className="font-Outfit font-bold text-4xl lg:text-6xl text-white mb-8 z-10 relative">
-                 Dołącz do Boardly
-             </h2>
-             <button className="bg-white text-[#620a85] font-Outfit font-bold text-xl lg:text-2xl rounded-full px-8 py-4 hover:scale-105 transition-transform z-10 shadow-xl">
-                 Zarejestruj się za darmo
-             </button>
-        </div>
-
-      </main>
-    </>
-  );
-}
-
-// --- Komponent Tła (Zoptymalizowany) ---
-function PhotosBackground({ images1, images2, isChanging }) {
-  // Obliczanie offsetu w sposób czysty (bez mutacji zmiennej zewnętrznej)
-  // Tworzymy "piramidę": 0->Low, 1->High, 2->Highest, 3->High...
-  const getOffset = (index) => {
-    // Prosta wizualizacja na bazie sinusa lub ręcznej mapy dla estetyki
-    const offsets = [80, 160, 240, 160, 80, 0, 80, 160]; 
-    return offsets[index % offsets.length] || 100;
-  };
-
-  return (
-    <div className={`
-        absolute top-0 left-0 w-full h-full 
-        flex justify-center gap-3 lg:gap-6 
-        pt-[30vh] lg:pt-[450px]
-        z-10 overflow-hidden opacity-50 lg:opacity-100
-        transition-opacity duration-500
-        ${isChanging ? "animate-fadeDown opacity-0" : "animate-fadeUp opacity-100"}
-    `}>
-      {images1.slice(0, 5).map((src, i) => { // Ograniczamy do 5 kolumn dla wydajności
-        const marginTop = getOffset(i);
-        
-        return (
-          <div
-            key={i}
-            className={`
-                flex flex-col gap-3 lg:gap-6 transition-transform duration-700 ease-out
-                ${i === 0 || i === 4 ? 'hidden xl:flex' : ''} // Ukrywamy skrajne kolumny na mniejszych ekranach
-                ${i === 1 || i === 3 ? 'hidden md:flex' : 'flex'} // Tylko środkowa kolumna na mobile
-            `}
-            style={{ 
-                marginTop: `${marginTop}px`,
-                // Dodajemy lekki parallax lub przesunięcie dla dynamiki
-            }}
-          >
-            <div className="relative group">
-                <img
-                src={src}
-                className="w-[160px] h-[240px] lg:w-[236px] lg:h-[350px] object-cover rounded-[16px] lg:rounded-[24px] shadow-lg"
-                alt="inspiration"
-                loading="lazy"
-                />
-            </div>
-            <div className="relative group">
-                <img
-                src={images2[i]}
-                className="w-[160px] h-[240px] lg:w-[236px] lg:h-[350px] object-cover rounded-[16px] lg:rounded-[24px] shadow-lg"
-                alt="inspiration"
-                loading="lazy"
-                />
+            {/* Dolny przycisk w Hero */}
+            <div className="font-Outfit font-bold text-[24px] md:text-[35px]  
+              flex
+              justify-center
+              pt-40 md:pt-56
+              pb-8 md:pb-12
+              w-full 
+              transition-all duration-300
+              bg-[linear-gradient(to_top,rgba(255,255,255,1)_30%,rgba(255,255,255,0.7)_70%,rgba(255,255,255,0)_100%)]
+              pointer-events-auto 
+              "
+              style={{color: categoryColor}}
+            >
+              <button className="justify-self-end hover:translate-y-1 transition-transform" type="button">
+                  Zobacz jak to działa
+              </button>
             </div>
           </div>
-        );
-      })}
-    </div>
-  );
-}
 
-// --- Nowy Komponent Sekcji (Pinterest Style) ---
-function InfoSection({ data, index }) {
-    const isEven = index % 2 === 0;
-
-    return (
-        <div 
-            className="w-full min-h-screen flex flex-col lg:flex-row items-center justify-center px-6 lg:px-20 py-12 lg:py-0 overflow-hidden"
-            style={{ backgroundColor: data.bgColor }}
-        >
-            {/* Tekst */}
-            <div className={`
-                flex flex-col justify-center items-center lg:items-start text-center lg:text-left
-                w-full lg:w-1/2 max-w-xl z-10 mb-10 lg:mb-0
-                ${isEven ? 'lg:order-1' : 'lg:order-2 lg:pl-20'}
-                ${isEven ? 'lg:pr-20' : ''}
-            `}>
-                <h2 
-                    className="font-Outfit font-bold text-4xl lg:text-6xl mb-6 leading-tight"
-                    style={{ color: data.categoryColor }}
-                >
-                    {data.title}
-                </h2>
-                <p 
-                    className="font-Outfit text-xl lg:text-2xl font-light text-gray-700 mb-8"
-                    style={{ color: data.categoryColor }} 
-                >
-                    {data.description}
-                </p>
-                <button 
-                    className="text-white font-Outfit font-bold text-lg px-8 py-4 rounded-full transition-transform hover:scale-105 shadow-md"
-                    style={{ backgroundColor: data.categoryColor }}
-                >
-                    Odkryj więcej
-                </button>
-            </div>
-
-            {/* Obraz / Grid */}
-            <div className={`
-                w-full lg:w-1/2 h-[400px] lg:h-[600px] relative
-                ${isEven ? 'lg:order-2' : 'lg:order-1'}
-            `}>
-                {/* Główny obraz */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="relative w-full h-full max-w-md mx-auto">
-                        <img 
-                            src={data.images1[0]} 
-                            className="absolute top-0 right-0 w-2/3 h-2/3 object-cover rounded-[30px] shadow-2xl z-10 transform translate-x-4 -translate-y-4"
-                            alt="Main"
-                        />
-                        <img 
-                            src={data.images2[0]} 
-                            className="absolute bottom-0 left-0 w-2/3 h-2/3 object-cover rounded-[30px] shadow-2xl z-20 transform -translate-x-4 translate-y-4"
-                            alt="Secondary"
-                        />
-                         {/* Ozdobny element SVG */}
-                         <div 
-                            className="absolute top-1/2 left-1/2 w-full h-full border-4 rounded-full opacity-20 transform -translate-x-1/2 -translate-y-1/2 scale-110"
-                            style={{ borderColor: data.categoryColor }}
-                         />
-                    </div>
-                </div>
-            </div>
+          <PhotosBackground />
         </div>
-    );
+
+        {/* --- SEKCJA 2: ODKRYWAJ (Pinterest Style) --- */}
+        <section id="discover-ideas" className="py-20 bg-white px-6 md:px-12 lg:px-24">
+          <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row items-center gap-12 lg:gap-24">
+            
+            {/* Tekst */}
+            <div className="md:w-1/2 text-center md:text-left flex flex-col gap-6">
+              <h2 className="text-4xl md:text-5xl lg:text-6xl font-Outfit font-bold text-[#620a85] leading-tight">
+                Odkrywaj nowe <br/> pomysły
+              </h2>
+              <p className="text-xl md:text-2xl text-gray-600 font-light max-w-lg mx-auto md:mx-0">
+                Przeglądaj tysiące inspiracji kulinarnych, modowych trendów i pomysłów na wystrój. Świat jest pełen kolorów – znajdź te swoje.
+              </p>
+              <div>
+                <button className="bg-[#620a85] text-white font-Outfit font-bold text-xl rounded-full px-8 py-4 hover:bg-[#50086d] transition-all shadow-xl hover:scale-105">
+                  Zacznij odkrywać
+                </button>
+              </div>
+            </div>
+
+            {/* Grid zdjęć (lokalne pliki) */}
+            <div className="md:w-1/2 grid grid-cols-2 md:grid-cols-3 gap-4 auto-rows-[200px]">
+              {discoverImages.map((src, index) => (
+                <div 
+                  key={index} 
+                  className={`relative overflow-hidden rounded-[30px] shadow-lg group cursor-pointer ${index === 1 ? 'row-span-2' : ''}`}
+                >
+                  <img 
+                    src={src} 
+                    alt={`Inspiracja ${index}`} 
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+                  />
+                  <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-all duration-300"></div>
+                </div>
+              ))}
+            </div>
+
+          </div>
+        </section>
+
+        {/* --- SEKCJA 3: ZAPISUJ (Pinterest Style) --- */}
+        <section id="save-ideas" className="py-20 bg-[#FFE2EB]/30 px-6 md:px-12 lg:px-24">
+          <div className="max-w-[1400px] mx-auto flex flex-col-reverse md:flex-row items-center gap-12 lg:gap-24">
+            
+            {/* Grid zdjęć (lokalne pliki) */}
+            <div className="md:w-1/2 grid grid-cols-2 gap-4 w-full">
+               {saveImages.map((src, index) => (
+                <div 
+                  key={index} 
+                  className={`relative overflow-hidden rounded-[30px] shadow-lg group cursor-pointer h-[250px] md:h-[350px] ${index % 2 !== 0 ? 'mt-8 md:mt-16' : ''}`}
+                >
+                  <img 
+                    src={src} 
+                    alt={`Zapisane ${index}`} 
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Tekst */}
+            <div className="md:w-1/2 text-center md:text-left flex flex-col gap-6">
+              <h2 className="text-4xl md:text-5xl lg:text-6xl font-Outfit font-bold text-[#92101B] leading-tight">
+                Zapisuj to, <br/> co kochasz
+              </h2>
+              <p className="text-xl md:text-2xl text-gray-600 font-light max-w-lg mx-auto md:mx-0">
+                Zbieraj ulubione pomysły na tablicach. Planujesz remont? A może wakacje życia? Uporządkuj swoje marzenia w jednym miejscu.
+              </p>
+              <div>
+                <button className="bg-[#92101B] text-white font-Outfit font-bold text-xl rounded-full px-8 py-4 hover:bg-[#7a0d16] transition-all shadow-xl hover:scale-105">
+                  Utwórz tablicę
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <section id="github-portfolio" className="py-24 bg-white px-6 md:px-12 text-center border-t border-gray-100">
+          <div className="max-w-4xl mx-auto flex flex-col items-center">
+            
+            <div className="mb-6 inline-block p-3 rounded-full bg-gray-100">
+               {/* <FaGithub className="text-5xl text-[#333]" /> */}
+            </div>
+
+            <h2 className="text-3xl md:text-5xl font-Outfit font-bold text-[#333] mb-6 leading-tight">
+              Projekt Portfolio
+            </h2>
+            
+            <a 
+              href="https://github.com/kzagrodzki" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="group"
+            >
+              <h3 className="text-4xl md:text-6xl font-Outfit font-black text-transparent bg-clip-text bg-gradient-to-r from-[#620a85] to-[#92101B] hover:opacity-80 transition-opacity cursor-pointer mb-8">
+                @kzagrodzki
+              </h3>
+            </a>
+
+            <p className="text-xl text-gray-500 mb-12 max-w-2xl font-light">
+              Boardly to aplikacja typu "Masonry Layout" inspirowana Pinterestem. 
+              <br/>Zbudowana w React, Tailwind CSS z dbałością o optymalizację renderowania.
+            </p>
+            
+            <a 
+              href="https://github.com/kzagrodzki" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 bg-[#24292e] text-white font-Outfit font-bold text-lg md:text-xl rounded-full px-8 py-4 hover:bg-[#333] transition-all shadow-lg hover:translate-y-[-2px]"
+            >
+              {/* <FaGithub className="text-2xl" /> */}
+              Zobacz kod na GitHubie
+            </a>
+
+
+
+          </div>
+        </section>
+
+      </main>
+
+      {/* FOOTER */}
+      <footer className="bg-gray-50 border-t border-gray-200 py-10 text-center font-Outfit">
+        <p className="text-gray-400 text-sm">
+          &copy; {new Date().getFullYear()} Boardly made by <a className="font-bold" href="https://github.com/kzagrodzki" target="_blank" rel="noopener noreferrer">@kzagrodzki</a>
+        </p>
+        <p className="text-gray-400 text-sm">
+          Zdjęcia pochodzą ze stron:
+          <a className="font-bold" href="https://www.pexels.com" target="_blank" rel="noopener noreferrer"> pexels</a>
+          <a className="font-bold" href="https://www.unsplash.com" target="_blank" rel="noopener noreferrer">, unsplash </a>
+          oraz z mojej prywatnej galerii
+        </p>
+      </footer>
+    </>
+  );
 }
 
 export default WelcomePage;

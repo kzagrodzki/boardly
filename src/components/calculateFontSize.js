@@ -1,13 +1,9 @@
-  export default function calculateFontSize(element, originalText) {
-      const x = element.offsetWidth;
-      const y = element.offsetHeight;
+  export default function calculateFontSize(x, y, originalText) {
 
       let [text, longest, wordCount] = splitWords(originalText);
-      
-      const sizeByWidth = (x / longest); 
-      
-      const sizeByHeight = y / wordCount; 
 
+      const sizeByWidth = (x / longest); 
+      const sizeByHeight = y / wordCount; 
       const calculatedSize = Math.min(sizeByWidth, sizeByHeight);
 
       return {

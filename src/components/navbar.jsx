@@ -11,9 +11,9 @@ function Navbar() {
         
         <div className="flex flex-1 items-center gap-6 ">
           <nav className="flex items-center gap-7 font-Outfit text-lg font-medium ">
-            <a>Explore</a>
-            <a>Create</a>
-            <a>Saved</a>
+            <a className="cursor-pointer">Explore</a>
+            <a className="cursor-pointer">Create</a>
+            <a className="cursor-pointer">Saved</a>
           </nav>
         </div>
 
@@ -28,8 +28,8 @@ function Navbar() {
 
 
         <div className="flex flex-1 justify-end items-center gap-6">
-          <img src={notificationIcon} className="w-7" />
-          <img src={profilePic} className="w-10 h-10 rounded-full" />
+          <img src={notificationIcon} className="w-7 cursor-pointer" />
+          <img src={profilePic} className="w-10 h-10 rounded-full cursor-pointer" />
         </div>
     </div>
 
