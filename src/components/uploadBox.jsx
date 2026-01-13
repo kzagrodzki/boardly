@@ -1,10 +1,22 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
-import PostCard from './postCard';
+import PostCardUpload from './postCardUpload';
 
 function UploadBox({ title, isOn }) {
   const [image, setImage] = useState(null);
   const [dragOver, setDragOver] = useState(false);
+
+  const [imgRatio, setImgRatio] = useState(null);
+
+  useEffect(() => {
+    if (!image) return;
+    const img = new Image();
+    img.src = image;
+    img.onload = () => {
+      setImgRatio(img.height / img.width);
+      console.log(img.height / img.width);
+    };
+  }, [image]);
 
   function handleFile(file) {
     const url = URL.createObjectURL(file);
@@ -29,7 +41,7 @@ function UploadBox({ title, isOn }) {
 
   return (
     <div
-      className={`relative mb-3 flex aspect-[1/1.3] w-full max-w-[430px] cursor-pointer flex-col items-center justify-center rounded-[20px] bg-[#EBEBEB] transition-all duration-200 md:h-[480px] lg:h-[585px] ${dragOver ? 'bg-[#dcdcdc]' : ''} `}
+      className={`relative mb-3 flex cursor-pointer flex-col items-center justify-center rounded-[20px] bg-[#EBEBEB] transition-all duration-200 md:h-[480px] lg:h-[585px] ${dragOver ? 'bg-[#dcdcdc]' : ''} `}
       onDragOver={(e) => {
         e.preventDefault();
         setDragOver(true);
@@ -37,6 +49,7 @@ function UploadBox({ title, isOn }) {
       onDragLeave={() => setDragOver(false)}
       onDrop={onDrop}
       onClick={() => document.getElementById('uploadInput').click()}
+      style={{ aspectRatio: 1 / (imgRatio || 1.3) }} //default aspect ratio
     >
       <input
         id="uploadInput"
@@ -47,12 +60,14 @@ function UploadBox({ title, isOn }) {
       />
 
       {image && isOn && title ? (
-        <PostCard image={image} title={title} deviceType={'desktop'} />
+        // image uploaded and preview on
+        <PostCardUpload image={image} title={title} imgRatio={imgRatio} />
       ) : image ? (
+        // image uploaded but preview off
         <>
           <img
             src={image}
-            className="inset-0 h-full w-full cursor-default rounded-[20px] object-cover"
+            className="inset-0 h-full cursor-default rounded-[20px]"
           />
 
           <button
@@ -70,6 +85,7 @@ function UploadBox({ title, isOn }) {
           </button>
         </>
       ) : (
+        // no image uploaded yet
         <>
           <img
             src="/icons/uploadIcon.svg"

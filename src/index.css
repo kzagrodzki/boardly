@@ -2,7 +2,8 @@
 
 @font-face {
   font-family: 'Outfit';
-  src: url('/public/fonts/Outfit/Outfit-VariableFont_wght.ttf') format('truetype');
+  src: url('/public/fonts/Outfit/Outfit-VariableFont_wght.ttf')
+    format('truetype');
   font-weight: 100 900;
   font-display: fallback;
 }
@@ -73,6 +74,13 @@
     }
   }
 
+  @keyframes pulseRed {
+    50% {
+      background-color: #ff0202;
+      color: white;
+    }
+  }
+
   .animate-fadeUp {
     animation: fadeUp 0.5s ease-out forwards;
   }
@@ -93,9 +101,8 @@
   .animate-slideInRight {
     animation: slideInRight 0.3s ease-out forwards;
   }
-}
 
-.blur-mask-top {
-  mask-image: linear-gradient(to top, transparent 0%, black 100%);
-  -webkit-mask-image: linear-gradient(to top, transparent 0%, black 100%);
+  .animate-pulseRed {
+    animation: pulseRed 0.5s ease-out forwards;
+  }
 }
