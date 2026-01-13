@@ -5,33 +5,30 @@ import reportWebVitals from './reportWebVitals';
 
 import App from './App';
 import PostPage from './pages/postPage';
-import WelcomePage from "./pages/welcomePage";
-import CreatePostPage from "./pages/createPostPage"
+import WelcomePage from './pages/welcomePage';
+import CreatePostPage from './pages/createPostPage';
 
 import Navbar from './components/navbar';
 import BoardlyLogo from './components/boardlyLogo';
 
-import porsche from './assets/porsche.jpg'
-
+import porsche from './assets/porsche.jpg';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <>
-    <Navbar/>
-    <CreatePostPage/>
+    <Navbar />
+    <CreatePostPage />
     {/* <PostPage image={porsche} title={"Porsche 911"}/> */}
     {/* <WelcomePage /> */}
     {/* <App/> */}
     {/* <BoardlyLogo/> */}
-  </>
+  </>,
 );
 
 // If you want to start measuring performance in your app, pass a function
 // to log results (for example: reportWebVitals(console.log))
 // or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
 reportWebVitals();
-
-
 
 // import React from 'react';
 // import ReactDOM from 'react-dom/client';
