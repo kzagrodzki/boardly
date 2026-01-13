@@ -18,9 +18,9 @@ const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <>
     <Navbar/>
-    {/* <CreatePostPage/> */}
+    <CreatePostPage/>
     {/* <PostPage image={porsche} title={"Porsche 911"}/> */}
-    <WelcomePage />
+    {/* <WelcomePage /> */}
     {/* <App/> */}
     {/* <BoardlyLogo/> */}
   </>

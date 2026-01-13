@@ -10,9 +10,9 @@ function BoardlyLogo() {
           Board
           <span className="font-thin">ly</span>
         </h1>
-        <img src="/icons/logo.svg"
-          className="lg:hidden fixed left-2 top-2 z-50 w-14"
-        />
+        {/* <img src="/icons/logo.svg" */}
+          {/* className="lg:hidden fixed left-2 top-2 z-50 w-14" */}
+        {/* /> */}
         </>
 
   )

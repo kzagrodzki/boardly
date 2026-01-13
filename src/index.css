@@ -94,3 +94,8 @@
     animation: slideInRight 0.3s ease-out forwards;
   }
 }
+
+.blur-mask-top {
+  mask-image: linear-gradient(to top, transparent 0%, black 100%);
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, black 100%);
+}
