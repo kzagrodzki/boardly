@@ -5,7 +5,6 @@ import PostCardUpload from './postCardUpload';
 function UploadBox({ title }) {
   const [image, setImage] = useState(null);
   const [dragOver, setDragOver] = useState(false);
-  const [isOn, setIsOn] = useState(false);
 
   const [imgRatio, setImgRatio] = useState(null);
 
@@ -76,11 +75,11 @@ function UploadBox({ title }) {
           onChange={onSelect}
         />
 
-        {image && isOn && title ? (
-          // image uploaded and preview on
+        {image && title ? (
+          // image uploaded and title
           <PostCardUpload image={image} title={title} imgRatio={imgRatio} />
         ) : image ? (
-          // image uploaded but preview off
+          // image uploaded without title
           <>
             <img
               src={image}
@@ -103,32 +102,16 @@ function UploadBox({ title }) {
         )}
       </div>
 
-      <div className="mt-1 flex w-full items-center justify-between">
+      <div className="mt-1 flex w-full items-center justify-start">
         <img
           onClick={removeImage}
           src="/icons/delete.svg"
           alt="remove"
           className={`justfify-self-start h-9 w-9 cursor-pointer items-start justify-items-start self-start ${!image ? 'invisible' : ''}`}
         />
-
-        <Toggle on={isOn} setOn={setIsOn} imageUploaded={image} />
-        <div className="w-9"></div>
       </div>
     </>
   );
 }
 
 export default UploadBox;
-
-function Toggle({ on, setOn, imageUploaded }) {
-  return (
-    <div
-      onClick={() => setOn(!on)}
-      className={`flex h-9 w-16 cursor-pointer items-center rounded-[20px] px-1 transition-colors duration-300 ${on ? 'bg-[#8B0FBC]' : 'bg-[#EBEBEB]'} ${!imageUploaded ? 'invisible' : ''} `}
-    >
-      <div
-        className={`aspect-square h-7 rounded-full bg-white transition-all duration-300 ${on ? 'translate-x-7' : 'translate-x-0'} `}
-      ></div>
-    </div>
-  );
-}
