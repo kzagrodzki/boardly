@@ -20,7 +20,7 @@ root.render(
     {/* <CreatePostPage /> */}
     {/* <PostPage image={porsche} title={'Porsche 911'} /> */}
     <WelcomePage />
-    {/* <App /> */}
+    {/* <App />/ */}
     {/* <BoardlyLogo/> */}
   </>,
 );
