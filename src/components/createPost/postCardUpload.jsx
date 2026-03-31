@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import calculateFontSize from './calculateFontSize';
+import calculateFontSize from '../calculateFontSize';
 
 const baseWidth = 600;
 
@@ -63,11 +63,11 @@ function PostCardUpload({ title, image, imgRatio }) {
   return (
     <div
       ref={cardRef}
-      className="flex h-full w-full cursor-pointer items-center justify-center overflow-hidden rounded-[20px] bg-[#DBDBDB50]"
+      className="flex h-full w-full cursor-pointer items-center justify-center overflow-hidden rounded-[20px] bg-[#EBEBEB]"
       style={{ aspectRatio: 1 / (imgRatio || 1.3) }} //default aspect ratio
     >
       <h3
-        className="flex h-full select-none items-center justify-center whitespace-pre-wrap break-words bg-red-400 bg-cover bg-center text-center font-Outfit font-extrabold text-[#ffffff] text-opacity-70 lg:bg-clip-text lg:text-opacity-0 lg:hover:bg-clip-content lg:hover:text-opacity-100"
+        className="flex h-full select-none items-center justify-center whitespace-pre-wrap break-words bg-cover bg-center text-center font-Outfit font-extrabold text-[#ffffff] text-opacity-70 lg:bg-clip-text lg:text-opacity-0 lg:hover:bg-clip-content lg:hover:text-opacity-100"
         style={{
           fontSize: fontSize,
           lineHeight: '75%',

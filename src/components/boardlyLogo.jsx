@@ -1,16 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+// Upewnij się, że ścieżka do pliku jest zgodna z Twoją strukturą (np. '../components/deviceType')
+import useDeviceType from '../components/deviceType';
 
 function BoardlyLogo() {
+  // Wywołujemy Twojego hooka
+  const deviceType = useDeviceType();
+
   return (
-    <>
-      <h1 className="fixed bottom-3 left-3 z-50 hidden cursor-pointer font-Outfit text-[38px] font-semibold text-[#620a85] transition-all duration-100 hover:tracking-widest lg:flex">
-        Board
-        <span className="font-thin">ly</span>
-      </h1>
-      {/* <img src="/icons/logo.svg" */}
-      {/* className="lg:hidden fixed left-2 top-2 z-50 w-14" */}
-      {/* /> */}
-    </>
+    <h1 className="fixed left-3 top-3 z-50 cursor-pointer font-Outfit text-[28px] font-semibold uppercase tracking-wide text-[#620a85] lg:top-1/2">
+      {deviceType}
+    </h1>
   );
 }
 

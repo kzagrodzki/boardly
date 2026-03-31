@@ -1,12 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect } from 'react';
 
 export default function useDeviceType() {
   const getDeviceType = () => {
     const width = window.innerWidth;
 
-    if (width < 640) return "mobile";
-    if (width < 1024) return "tablet";
-    return "desktop";
+    if (width < 768) return 'mobile';
+    if (width < 1024) return 'tablet';
+    return 'desktop';
   };
 
   const [deviceType, setDeviceType] = useState(getDeviceType());
@@ -16,16 +16,16 @@ export default function useDeviceType() {
 
     const handleResize = () => {
       clearTimeout(timeoutId);
-      
+
       timeoutId = setTimeout(() => {
         setDeviceType(getDeviceType());
       }, 150);
     };
 
-    window.addEventListener("resize", handleResize);
+    window.addEventListener('resize', handleResize);
 
     return () => {
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener('resize', handleResize);
       clearTimeout(timeoutId);
     };
   }, []);

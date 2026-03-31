@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-
 import useDeviceType from '../components/deviceType';
+import AuthModal from '../components/AuthModal'; // IMPORT MODALA
+
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 //#region IMAGES IMPORT
 import discover1 from '../../src/assets/welcomePage/grid/discover/discover1.jpg';
@@ -86,9 +89,15 @@ const categories = [
 ];
 
 function WelcomePage() {
+  const { currentUser } = useAuth();
+
+  console.log(currentUser);
+
   const mainRef = useRef(null);
   const isScrolling = useRef(false);
   const currentSection = useRef(0);
+
+  const navigate = useNavigate();
 
   const intervalRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
@@ -96,6 +105,10 @@ function WelcomePage() {
   const [isChanging, setIsChanging] = useState(false);
   const [direction, setDirection] = useState(1);
   const activeCategoryRef = useRef(activeCategory);
+
+  // --- NOWE STANY DLA MODALA ---
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState('login'); // 'login' lub 'signup'
 
   const { title, images1, images2, categoryColor } = categories[activeCategory];
 
@@ -128,6 +141,12 @@ function WelcomePage() {
       }, 1000);
     }
   };
+
+  useEffect(() => {
+    if (currentUser) {
+      navigate('/home', { replace: true });
+    }
+  }, [currentUser, navigate]);
 
   useEffect(() => {
     const allImages = [
@@ -186,16 +205,40 @@ function WelcomePage() {
     }, 600);
   }
 
+  // --- FUNKCJE OTWIERAJĄCE MODAL ---
+  const openLogin = () => {
+    setAuthMode('login');
+    setIsModalOpen(true);
+  };
+
+  const openSignup = () => {
+    setAuthMode('signup');
+    setIsModalOpen(true);
+  };
+
   return (
     <>
       {!loaded && <div />}
 
+      {/* --- KOMPONENT MODALA --- */}
+      <AuthModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        initialMode={authMode}
+      />
+
       <header className="fixed top-0 z-50 flex h-20 w-full flex-row items-center justify-end px-4 lg:px-8">
         <div className="flex gap-2 lg:gap-4">
-          <button className="rounded-[10px] bg-[#620a85] px-4 py-2 font-Outfit text-[16px] font-bold text-white lg:px-5 lg:py-[10px] lg:text-[20px]">
+          <button
+            onClick={openLogin}
+            className="rounded-[10px] bg-[#620a85] px-4 py-2 font-Outfit text-[16px] font-bold text-white transition-colors hover:bg-[#50086c] lg:px-5 lg:py-[10px] lg:text-[20px]"
+          >
             Log In
           </button>
-          <button className="rounded-[10px] bg-[#bbbbbb] px-4 py-2 font-Outfit text-[16px] font-bold text-white lg:px-5 lg:py-[10px] lg:text-[20px]">
+          <button
+            onClick={openSignup}
+            className="rounded-[10px] bg-[#bbbbbb] px-4 py-2 font-Outfit text-[16px] font-bold text-white transition-colors hover:bg-[#a0a0a0] lg:px-5 lg:py-[10px] lg:text-[20px]"
+          >
             Create Account
           </button>
         </div>
@@ -204,7 +247,7 @@ function WelcomePage() {
       <main
         ref={mainRef}
         onWheel={handleWheel}
-        className="h-screen overflow-y-auto scroll-smooth lg:overflow-hidden"
+        className="h-screen scroll-smooth lg:overflow-hidden"
       >
         {/* SEKCJA 1 */}
         <div className="snap-section relative flex h-screen w-full flex-col items-center justify-center overflow-hidden">
@@ -250,7 +293,7 @@ function WelcomePage() {
         <section className="snap-section flex min-h-screen w-full items-center bg-white px-6 py-20 sm:px-12 lg:px-24">
           <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-12 sm:flex-row lg:gap-24">
             <div className="flex flex-col gap-6 text-center md:w-1/2 md:text-left">
-              <h2 className="font-Outfit text-4xl font-bold leading-tight text-[#8B0FBC] md:text-5xl lg:text-7xl">
+              <h2 className="font-Outfit text-4xl font-bold leading-tight text-[#620a85] md:text-5xl lg:text-7xl">
                 Discover new <br /> ideas
               </h2>
               <p className="mx-auto max-w-lg text-lg font-light text-gray-600 md:mx-0 md:text-2xl">
@@ -259,7 +302,10 @@ function WelcomePage() {
                 gourmet dishes that delight the senses—browse thousands of ideas
                 designed to spark your imagination and elevate your lifestyle.
               </p>
-              <button className="w-full rounded-[10px] bg-[#8B0FBC] px-5 py-[10px] font-Outfit text-[20px] font-bold text-white sm:w-fit">
+              <button
+                onClick={() => navigate('/home')}
+                className="w-full rounded-[10px] bg-[#620a85] px-5 py-[10px] font-Outfit text-[20px] font-bold text-white transition-colors hover:bg-[#7a0da3] sm:w-fit"
+              >
                 Start exploring
               </button>
             </div>
@@ -332,7 +378,10 @@ function WelcomePage() {
                 place.
               </p>
               <div>
-                <button className="w-full rounded-[10px] bg-[#92101B] px-5 py-[10px] font-Outfit text-[20px] font-bold text-white sm:w-fit">
+                <button
+                  onClick={() => navigate('/home')}
+                  className="w-full rounded-[10px] bg-[#92101B] px-5 py-[10px] font-Outfit text-[20px] font-bold text-white transition-colors hover:bg-[#7d0e17] sm:w-fit"
+                >
                   Start exploring
                 </button>
               </div>
@@ -346,7 +395,7 @@ function WelcomePage() {
             <div className="mx-auto items-center">
               <p className="mb-12 max-w-2xl text-base font-light text-gray-500 sm:text-xl">
                 <a
-                  className="font-bold text-[#8B0FBC]"
+                  className="font-bold text-[#620a85]"
                   href="https://github.com/kzagrodzki/boardly"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -371,7 +420,16 @@ function WelcomePage() {
 
           <footer className="bg-gray-50 py-5 text-center font-Outfit text-sm text-gray-400">
             <p className="text-sm text-gray-400">
-              &copy; {new Date().getFullYear()} Boardly made by @kzagrodzki
+              &copy; {new Date().getFullYear()} Boardly made by
+              <a
+                className="font-bold text-[#620a85]"
+                href="https://github.com/kzagrodzki"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {' '}
+                @kzagrodzki
+              </a>
             </p>
             <p className="px-4 text-xs text-gray-400 sm:text-sm">
               Photos come from:

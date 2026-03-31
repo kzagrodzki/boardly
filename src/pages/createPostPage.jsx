@@ -1,7 +1,13 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-import UploadBox from '../components/uploadBox';
-// import BoardlyLogo from '../components/boardlyLogo';
+import { db, storage, auth } from '../firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+
+import UploadBox from '../components/createPost/uploadBox';
+import StyledInput from '../components/createPost/styledInput';
+import LimitWarning from '../components/createPost/limitWarning';
 
 function CreatePostPage() {
   const tagColor = [
@@ -13,73 +19,166 @@ function CreatePostPage() {
     '#B8B8B8',
   ];
   const [availableColors, setAvailableColors] = useState(tagColor);
-  const [triggerError, setTriggerError] = useState(false);
+  const [tagsError, setTagsError] = useState(false);
   const [maxTagsUsed, setMaxTagsUsed] = useState(false);
+
+  const [titleError, setTitleError] = useState(false);
+  const [maxTitleUsed, setMaxTitleUsed] = useState(false);
 
   const [title, setTitle] = useState('');
   const [tags, setTags] = useState([]);
 
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // ZMIANA: Inicjujemy nawigację
+  const navigate = useNavigate();
+
+  // ZAKTUALIZOWANA FUNKCJA WYSYŁAJĄCA
+  const handleCreatePost = async () => {
+    // 1. Pobieramy aktualnie zalogowanego użytkownika
+    const user = auth.currentUser;
+
+    // Zabezpieczenie: Jeśli nikt nie jest zalogowany, przerywamy
+    if (!user) {
+      alert('You must be logged in to create a post!');
+      return;
+    }
+
+    if (!title.trim()) {
+      alert('Please add a title!');
+      return;
+    }
+    if (!selectedFile) {
+      alert('Please upload an image!');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      // Wysyłamy zdjęcie do Storage
+      const fileRef = ref(storage, `posts/${Date.now()}_${selectedFile.name}`);
+      await uploadBytes(fileRef, selectedFile);
+
+      // Pobieramy publiczny link do wrzuconego zdjęcia
+      const imageUrl = await getDownloadURL(fileRef);
+
+      const tagNames = tags.map((tag) => tag.name);
+
+      // --- TWORZENIE TABLICY SŁÓW KLUCZOWYCH (DO WYSZUKIWARKI) ---
+      // 1. Rozbijamy tytuł na pojedyncze słowa, zamieniając na małe litery
+      const titleWords = title.toLowerCase().split(/\s+/);
+
+      // 2. Tagi też zamieniamy na małe litery
+      const tagWords = tagNames.map((tag) => tag.toLowerCase());
+
+      // 3. Łączymy obie tablice w jedną wspólną
+      const searchKeywordsArray = [...titleWords, ...tagWords];
+      // -------------------------------------------------------------------
+
+      // ZMIANA: Zapisujemy wynik addDoc do zmiennej docRef
+      const docRef = await addDoc(collection(db, 'posts'), {
+        title: title,
+        tags: tagNames,
+        imageUrl: imageUrl,
+        createdAt: serverTimestamp(),
+
+        // POLE DLA WYSZUKIWARKI
+        searchKeywords: searchKeywordsArray,
+
+        // DANE AUTORA
+        authorId: user.uid,
+        authorName: user.displayName || 'Boardly User',
+        authorPhoto: user.photoURL || '',
+      });
+
+      // ZMIANA: Zamiast alert() i reload(), używamy ID z docRef, aby wejść na stronę nowego posta
+      navigate(`/post/${docRef.id}`);
+    } catch (error) {
+      console.error('Error creating post: ', error);
+      alert('Something went wrong!');
+      setIsSubmitting(false); // Pozwalamy na ponowną próbę w razie błędu
+    }
+    // ZMIANA: Usunąłem "finally { setIsSubmitting(false); }", ponieważ jeśli nawigujemy
+    // do nowej strony, nie musimy odblokowywać przycisku (komponent i tak zniknie z ekranu).
+  };
+
+  const handleAddTag = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+
+      const value = e.target.value.trim();
+      if (!value) return;
+
+      if (availableColors.length === 0) {
+        setTagsError(true);
+        setMaxTagsUsed(true);
+        setTimeout(() => setTagsError(false), 500);
+        return;
+      }
+
+      setMaxTagsUsed(false);
+
+      const randomIndex = Math.floor(Math.random() * availableColors.length);
+      const color = availableColors[randomIndex];
+
+      const newAvailable = availableColors.filter((_, i) => i !== randomIndex);
+      setAvailableColors(newAvailable);
+
+      setTags([...tags, { name: value, color }]);
+
+      e.target.value = '';
+    }
+  };
+
   return (
-    <main className="mb-24 flex min-h-screen w-full flex-col px-6 pt-6 lg:mb-0 lg:items-center lg:justify-center lg:pt-24">
-      <div className="flex flex-col lg:flex-row lg:items-start lg:gap-10">
+    <main className="flex w-full flex-col lg:h-[calc(100vh-80px)] lg:items-center lg:justify-center">
+      <div className="flex flex-col px-4 lg:flex-row lg:items-start lg:gap-10 lg:px-0">
         <div className="flex flex-col items-center">
-          <UploadBox title={title.toUpperCase()} />
+          <UploadBox
+            title={title.toUpperCase()}
+            onImageSelect={setSelectedFile}
+          />
         </div>
 
         <div className="flex flex-col md:h-[480px] lg:h-[585px] lg:w-[450px]">
-          <input
-            onChange={(e) => setTitle(e.target.value)}
+          <StyledInput
             type="text"
             placeholder="Title"
-            className="h-16 w-full rounded-[20px] bg-[#EBEBEB] pl-4 font-Outfit text-[24px] font-medium placeholder:text-[#747474] focus:outline-none md:text-[36px]"
-          />
-
-          <input
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-
-                const value = e.target.value.trim();
-                if (!value) return;
-
-                // no available colors
-                if (availableColors.length === 0) {
-                  setTriggerError(true);
-                  setMaxTagsUsed(true);
-                  setTimeout(() => setTriggerError(false), 500);
-                  return;
-                }
-
-                setMaxTagsUsed(false);
-
-                //select random color
-                const randomIndex = Math.floor(
-                  Math.random() * availableColors.length,
-                );
-                const color = availableColors[randomIndex];
-
-                // remove selected color from available colors
-                const newAvailable = availableColors.filter(
-                  (_, i) => i !== randomIndex,
-                );
-                setAvailableColors(newAvailable);
-
-                // add tag
-                setTags([...tags, { name: value, color }]);
-
-                e.target.value = '';
+            autoComplete="off"
+            value={title}
+            hasError={titleError}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (val.length > 15) {
+                setTitleError(true);
+                setMaxTitleUsed(true);
+                setTimeout(() => setTitleError(false), 500);
+              } else {
+                setMaxTitleUsed(false);
+                setTitle(val);
               }
             }}
+          />
+
+          <LimitWarning isVisible={maxTitleUsed}>
+            Maximum number of characters (15) reached.
+          </LimitWarning>
+
+          <StyledInput
             type="text"
             placeholder="Tags"
-            className={`mt-6 h-16 rounded-[20px] border-red-700 bg-[#EBEBEB] pl-4 font-Outfit text-[24px] font-medium placeholder:text-[#747474] focus:outline-none md:text-[36px] ${triggerError ? 'animate-pulseRed' : ''}`}
+            autoComplete="off"
+            hasError={tagsError}
+            onKeyDown={handleAddTag}
           />
-          <span
-            className={`font-Outfit font-medium text-[#ff0000] lg:pl-1 ${maxTagsUsed ? 'visible' : 'invisible'}`}
-          >
-            Maximum number of tags reached.
-          </span>
-          <div className="mt-4 flex flex-wrap gap-1 overflow-auto lg:gap-3">
+
+          <LimitWarning isVisible={maxTagsUsed}>
+            Maximum number of tags (6) reached.
+          </LimitWarning>
+
+          <div className="flex flex-wrap justify-center gap-1 lg:justify-start lg:gap-3">
             {tags.map((tag, index) => (
               <Tag
                 key={index}
@@ -88,12 +187,8 @@ function CreatePostPage() {
                 i={index}
                 onRemove={(index) => {
                   const removedTag = tags[index];
-
                   setTags(tags.filter((_, idx) => idx !== index));
-
-                  // kolor wraca do puli
                   setAvailableColors([...availableColors, removedTag.color]);
-
                   setMaxTagsUsed(false);
                 }}
               />
@@ -101,11 +196,12 @@ function CreatePostPage() {
           </div>
         </div>
       </div>
-      <button className="absolute bottom-4 right-4 hidden w-fit rounded-[10px] bg-[#8B0FBC] px-5 py-[10px] font-Outfit text-[20px] font-bold text-white lg:block">
-        Create Post
-      </button>
-      <button className="mx-auto mt-6 w-fit rounded-[10px] bg-[#8B0FBC] px-5 py-[10px] font-Outfit text-[20px] font-bold text-white lg:hidden">
-        Create Post
+      <button
+        onClick={handleCreatePost}
+        disabled={isSubmitting}
+        className="mt-6 w-fit self-center rounded-[10px] bg-[#620a85] px-5 py-[10px] font-Outfit text-[20px] font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50 lg:absolute lg:bottom-4 lg:right-4 lg:block"
+      >
+        {isSubmitting ? 'Uploading...' : 'Create Post'}
       </button>
     </main>
   );

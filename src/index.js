@@ -1,68 +1,57 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom';
 import './index.css';
 import reportWebVitals from './reportWebVitals';
 
 import App from './App';
 import PostPage from './pages/postPage';
+import UserPage from './pages/userPage';
 import WelcomePage from './pages/welcomePage';
 import CreatePostPage from './pages/createPostPage';
-
 import Navbar from './components/navbar';
+// import FollowingPage from './pages/followingPage';
+import SavedPage from './pages/savedPage';
+import ProfilePage from './pages/profilePage';
+
+import { AuthProvider } from './context/AuthContext';
+import ScrollToTop from './components/ScrollToTop';
+
 import BoardlyLogo from './components/boardlyLogo';
 
-import porsche from './assets/porsche.jpg';
+const Layout = () => {
+  return (
+    <>
+      <Navbar />
+      <BoardlyLogo />
+      <div className="content-container pb-20 lg:pb-4 lg:pt-16">
+        <Outlet />
+      </div>
+    </>
+  );
+};
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
-  <>
-    {/* <Navbar /> */}
-    {/* <CreatePostPage /> */}
-    {/* <PostPage image={porsche} title={'Porsche 911'} /> */}
-    <WelcomePage />
-    {/* <App />/ */}
-    {/* <BoardlyLogo/> */}
-  </>,
+  <AuthProvider>
+    <BrowserRouter>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<WelcomePage />} />
+
+        <Route element={<Layout />}>
+          <Route path="/home" element={<App />} />
+          <Route path="/create" element={<CreatePostPage />} />
+          {/* <Route path="/following" element={<FollowingPage />} /> */}
+          <Route path="/saved" element={<SavedPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          {/* ZMIANA TUTAJ: Dodajemy parametr :id do ścieżki */}
+          <Route path="/post/:id" element={<PostPage />} />
+          <Route path="/user/:id" element={<UserPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  </AuthProvider>,
 );
 
-// If you want to start measuring performance in your app, pass a function
-// to log results (for example: reportWebVitals(console.log))
-// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
 reportWebVitals();
-
-// import React from 'react';
-// import ReactDOM from 'react-dom/client';
-// import './index.css';
-// import reportWebVitals from './reportWebVitals';
-// import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-
-// import MainLayout from './components/MainLayout';
-// import PriceList from './components/PriceList';
-// import PolitykaPrywatnosci from './components/PolitykaPrywatnosci';
-// import PolitykaZwrotow from './components/PolitykaZwrotow';
-
-// const App = () => (
-//   <Router>
-//     <Routes>
-//       <Route
-//         path="/"
-//         element={
-//           <MainLayout>
-//             <PriceList />
-//           </MainLayout>
-//         }
-//       />
-//       <Route path="/politykaprywatnosci" element={<PolitykaPrywatnosci />} />
-//       <Route path="/politykazwrotow" element={<PolitykaZwrotow />} />
-//     </Routes>
-//   </Router>
-// );
-
-// const root = ReactDOM.createRoot(document.getElementById('root'));
-// root.render(
-//   <React.StrictMode>
-//     <App />
-//   </React.StrictMode>
-// );
-
-// reportWebVitals();
