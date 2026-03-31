@@ -133,50 +133,53 @@ function CreatePostPage() {
   };
 
   return (
-    <main className="flex w-full flex-col lg:h-[calc(100vh-80px)] lg:items-center lg:justify-center">
-      <div className="flex flex-col px-4 lg:flex-row lg:items-start lg:gap-10 lg:px-0">
-        <div className="flex flex-col items-center">
-          <UploadBox
-            title={title.toUpperCase()}
-            onImageSelect={setSelectedFile}
-          />
-        </div>
+    <main className="flex w-full flex-col items-center md:h-[calc(100vh-80px)] lg:h-[calc(100vh-80px)] lg:justify-center">
+      <div className="flex flex-col items-center pt-6 md:gap-4 lg:flex-row lg:justify-center lg:gap-10">
+        <UploadBox
+          title={title.toUpperCase()}
+          onImageSelect={setSelectedFile}
+        />
 
-        <div className="flex flex-col md:h-[480px] lg:h-[585px] lg:w-[450px]">
-          <StyledInput
-            type="text"
-            placeholder="Title"
-            autoComplete="off"
-            value={title}
-            hasError={titleError}
-            onChange={(e) => {
-              const val = e.target.value;
-              if (val.length > 15) {
-                setTitleError(true);
-                setMaxTitleUsed(true);
-                setTimeout(() => setTitleError(false), 500);
-              } else {
-                setMaxTitleUsed(false);
-                setTitle(val);
-              }
-            }}
-          />
+        <div className="mt-4 flex w-[90vw] max-w-[450px] flex-col md:mt-0 md:max-w-none lg:h-[585px] lg:w-[450px] lg:flex-col">
+          <div className="contents md:flex md:flex-row md:justify-center md:gap-x-4 lg:contents">
+            <div className="contents md:flex md:w-1/2 md:flex-col lg:contents">
+              <StyledInput
+                type="text"
+                placeholder="Title"
+                autoComplete="off"
+                value={title}
+                hasError={titleError}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val.length > 15) {
+                    setTitleError(true);
+                    setMaxTitleUsed(true);
+                    setTimeout(() => setTitleError(false), 500);
+                  } else {
+                    setMaxTitleUsed(false);
+                    setTitle(val);
+                  }
+                }}
+              />
 
-          <LimitWarning isVisible={maxTitleUsed}>
-            Maximum number of characters (15) reached.
-          </LimitWarning>
+              <LimitWarning isVisible={maxTitleUsed}>
+                Maximum number of characters (15) reached.
+              </LimitWarning>
+            </div>
+            <div className="contents md:flex md:w-1/2 md:flex-col lg:contents">
+              <StyledInput
+                type="text"
+                placeholder="Tags"
+                autoComplete="off"
+                hasError={tagsError}
+                onKeyDown={handleAddTag}
+              />
 
-          <StyledInput
-            type="text"
-            placeholder="Tags"
-            autoComplete="off"
-            hasError={tagsError}
-            onKeyDown={handleAddTag}
-          />
-
-          <LimitWarning isVisible={maxTagsUsed}>
-            Maximum number of tags (6) reached.
-          </LimitWarning>
+              <LimitWarning isVisible={maxTagsUsed}>
+                Maximum number of tags (6) reached.
+              </LimitWarning>
+            </div>
+          </div>
 
           <div className="flex flex-wrap justify-center gap-1 lg:justify-start lg:gap-3">
             {tags.map((tag, index) => (
