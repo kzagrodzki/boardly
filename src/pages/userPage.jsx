@@ -1,7 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import PostCard from '../components/postCard';
-import useDeviceType from '../components/deviceType';
 
 import { db } from '../firebase';
 import {
@@ -19,6 +17,8 @@ import {
   increment,
 } from 'firebase/firestore';
 
+import PostGrid from '../components/postGrid';
+import useDeviceType from '../components/deviceType';
 import { useAuth } from '../context/AuthContext';
 
 function UserPage() {
@@ -163,17 +163,6 @@ function UserPage() {
     }
   };
 
-  const columnsData = useMemo(() => {
-    const numColumns = deviceType === 'mobile' ? 2 : 3;
-    const cols = Array.from({ length: numColumns }, () => []);
-
-    items.forEach((item, i) => {
-      cols[i % numColumns].push(item);
-    });
-
-    return cols;
-  }, [deviceType, items]);
-
   if (isLoading) {
     return (
       <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center font-Outfit text-2xl font-bold">
@@ -286,25 +275,11 @@ function UserPage() {
         </div>
       </div>
 
-      {/* SEKCJA POSTÓW */}
-      <div className="flex w-full justify-center gap-x-3 px-3 lg:gap-x-8 lg:px-8">
-        {items.length === 0 ? (
-          <div className="mt-10 text-xl font-medium text-gray-500">
-            This user hasn't posted anything yet.
-          </div>
-        ) : (
-          columnsData.map((columnItems, colIndex) => (
-            <div
-              key={colIndex}
-              className="flex w-0 flex-1 flex-col gap-y-3 lg:max-w-[340px] lg:gap-y-8"
-            >
-              {columnItems.map((item, i) => (
-                <PostCard key={item.id} {...item} deviceType={deviceType} />
-              ))}
-            </div>
-          ))
-        )}
-      </div>
+      <PostGrid
+        items={items}
+        deviceType={deviceType}
+        emptyMessage="This user hasn't posted anything yet."
+      />
     </main>
   );
 }

@@ -1,5 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+
+import { db } from '../firebase';
 import {
   doc,
   getDoc,
@@ -16,12 +18,11 @@ import {
   deleteDoc,
   serverTimestamp,
 } from 'firebase/firestore';
-import { db } from '../firebase';
 
-import { useAuth } from '../context/AuthContext';
+import PostGrid from '../components/postGrid';
 
-import PostCard from '../components/postCard';
 import useDeviceType from '../components/deviceType';
+import { useAuth } from '../context/AuthContext';
 
 function PostPage() {
   const { id } = useParams();
@@ -141,18 +142,6 @@ function PostPage() {
 
     fetchPostData();
   }, [id, currentUser]);
-
-  const columnsData = useMemo(() => {
-    const numColumns =
-      deviceType === 'mobile' ? 2 : deviceType === 'tablet' ? 3 : 5;
-    const cols = Array.from({ length: numColumns }, () => []);
-
-    similarPosts.forEach((item, i) => {
-      cols[i % numColumns].push(item);
-    });
-
-    return cols;
-  }, [deviceType, similarPosts]);
 
   // ZAAWANSOWANA LOGIKA PRZYCISKU LAJKOWANIA
   const ToggleLike = async () => {
@@ -288,16 +277,12 @@ function PostPage() {
               Similar Posts:
             </span>
           </div>
-          {columnsData.map((columnItems, colIndex) => (
-            <div
-              key={colIndex}
-              className="flex w-0 flex-1 flex-col gap-y-3 lg:max-w-[320px]"
-            >
-              {columnItems.map((item, i) => (
-                <PostCard key={i} {...item} deviceType={deviceType} />
-              ))}
-            </div>
-          ))}
+          <PostGrid
+            items={similarPosts}
+            deviceType={deviceType}
+            desktopColumns={5}
+            colMaxWidth="lg:max-w-[320px]"
+          />
         </div>
       )}
     </main>

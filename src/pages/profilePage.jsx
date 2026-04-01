@@ -6,12 +6,10 @@ import React, {
   useCallback,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
-import PostCard from '../components/postCard';
-import useDeviceType from '../components/deviceType';
-
 import Cropper from 'react-easy-crop';
 
 import { db, storage } from '../firebase';
+import { updateProfile } from 'firebase/auth';
 import {
   collection,
   getDocs,
@@ -23,7 +21,6 @@ import {
   getDoc,
   writeBatch,
 } from 'firebase/firestore';
-import { updateProfile } from 'firebase/auth';
 import {
   ref,
   uploadBytes,
@@ -31,6 +28,8 @@ import {
   deleteObject,
 } from 'firebase/storage';
 
+import PostGrid from '../components/postGrid';
+import useDeviceType from '../components/deviceType';
 import { useAuth } from '../context/AuthContext';
 
 const createImage = (url) =>
@@ -319,17 +318,6 @@ function ProfilePage() {
     }, 2000);
   };
 
-  const columnsData = useMemo(() => {
-    const numColumns = deviceType === 'mobile' ? 2 : 3;
-    const cols = Array.from({ length: numColumns }, () => []);
-
-    items.forEach((item, i) => {
-      cols[i % numColumns].push(item);
-    });
-
-    return cols;
-  }, [deviceType, items]);
-
   if (isLoading) {
     return (
       <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center font-Outfit text-2xl font-bold">
@@ -559,25 +547,11 @@ function ProfilePage() {
         </div>
       </div>
 
-      {/* Wyświetlanie postów */}
-      <div className="flex w-full justify-center gap-x-3 px-3 lg:gap-x-8 lg:px-8">
-        {items.length === 0 ? (
-          <div className="mt-10 text-xl font-medium text-gray-500">
-            You haven't created any posts yet.
-          </div>
-        ) : (
-          columnsData.map((columnItems, colIndex) => (
-            <div
-              key={colIndex}
-              className="flex w-0 flex-1 flex-col gap-y-3 lg:max-w-[340px] lg:gap-y-8"
-            >
-              {columnItems.map((item, i) => (
-                <PostCard key={item.id} {...item} deviceType={deviceType} />
-              ))}
-            </div>
-          ))
-        )}
-      </div>
+      <PostGrid
+        items={items}
+        deviceType={deviceType}
+        emptyMessage="You haven't created any posts yet."
+      />
 
       {/* MODAL WYŚWIETLAJĄCY UŻYTKOWNIKÓW */}
       {modalType && (

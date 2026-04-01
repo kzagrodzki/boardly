@@ -133,8 +133,8 @@ function CreatePostPage() {
   };
 
   return (
-    <main className="flex w-full flex-col items-center md:h-[calc(100vh-80px)] lg:h-[calc(100vh-80px)] lg:justify-center">
-      <div className="flex flex-col items-center pt-6 md:gap-4 lg:flex-row lg:justify-center lg:gap-10">
+    <main className="flex w-full flex-col items-center md:h-[calc(100vh-80px)] md:pt-[10vh] lg:h-[calc(100vh-80px)]">
+      <div className="flex flex-col items-center pt-6 md:gap-4 md:pt-0 lg:flex-row lg:justify-center lg:gap-10">
         <UploadBox
           title={title.toUpperCase()}
           onImageSelect={setSelectedFile}
@@ -142,7 +142,7 @@ function CreatePostPage() {
 
         <div className="mt-4 flex w-[90vw] max-w-[450px] flex-col md:mt-0 md:max-w-none lg:h-[585px] lg:w-[450px] lg:flex-col">
           <div className="contents md:flex md:flex-row md:justify-center md:gap-x-4 lg:contents">
-            <div className="contents md:flex md:w-1/2 md:flex-col lg:contents">
+            <div className="contents md:flex md:w-[calc(50%-8px)] md:flex-col lg:contents">
               <StyledInput
                 type="text"
                 placeholder="Title"
@@ -166,7 +166,7 @@ function CreatePostPage() {
                 Maximum number of characters (15) reached.
               </LimitWarning>
             </div>
-            <div className="contents md:flex md:w-1/2 md:flex-col lg:contents">
+            <div className="contents md:flex md:w-[calc(50%-8px)] md:flex-col lg:contents">
               <StyledInput
                 type="text"
                 placeholder="Tags"
@@ -181,7 +181,7 @@ function CreatePostPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-1 lg:justify-start lg:gap-3">
+          <div className="flex flex-wrap justify-center gap-1 md:w-4/5 md:gap-2 md:self-center lg:justify-start lg:gap-3">
             {tags.map((tag, index) => (
               <Tag
                 key={index}

@@ -10,7 +10,6 @@ import {
   documentId,
 } from 'firebase/firestore';
 
-import PostCard from '../components/postCard';
 import PostGrid from '../components/postGrid';
 
 import useDeviceType from '../components/deviceType';
@@ -89,17 +88,6 @@ function SavedPage() {
     fetchLikedPosts();
   }, [currentUser]);
 
-  const columnsData = useMemo(() => {
-    const numColumns = deviceType === 'mobile' ? 2 : 3;
-    const cols = Array.from({ length: numColumns }, () => []);
-
-    items.forEach((item, i) => {
-      cols[i % numColumns].push(item);
-    });
-
-    return cols;
-  }, [deviceType, items]);
-
   if (isLoading) {
     return (
       <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center font-Outfit text-2xl font-bold">
@@ -118,24 +106,11 @@ function SavedPage() {
 
   return (
     <main className="flex h-full w-full flex-col items-center pt-6 font-Outfit lg:pt-12">
-      {items.length === 0 ? (
-        <div className="mt-10 text-xl font-medium text-gray-500">
-          You haven't liked any posts yet.
-        </div>
-      ) : (
-        <div className="flex w-full justify-center gap-x-3 px-3 lg:gap-x-8 lg:px-8">
-          {columnsData.map((columnItems, colIndex) => (
-            <div
-              key={colIndex}
-              className="flex w-0 flex-1 flex-col gap-y-3 lg:max-w-[340px] lg:gap-y-8"
-            >
-              {columnItems.map((item, i) => (
-                <PostCard key={item.id} {...item} deviceType={deviceType} />
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
+      <PostGrid
+        items={items}
+        deviceType={deviceType}
+        emptyMessage="You haven't liked any posts yet."
+      />
     </main>
   );
 }

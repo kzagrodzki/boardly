@@ -1,7 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
-import PostCard from './components/postCard';
-import useDeviceType from './components/deviceType';
 
 import { db, auth } from './firebase';
 import {
@@ -13,6 +11,9 @@ import {
   doc,
   getDoc,
 } from 'firebase/firestore';
+
+import PostGrid from './components/postGrid';
+import useDeviceType from './components/deviceType';
 
 function App() {
   const [forYouPosts, setForYouPosts] = useState(null);
@@ -129,17 +130,6 @@ function App() {
 
   const itemsToMap = currentItemsToDisplay || [];
 
-  const columnsData = useMemo(() => {
-    const numColumns = deviceType === 'mobile' ? 2 : 3;
-    const cols = Array.from({ length: numColumns }, () => []);
-
-    itemsToMap.forEach((item, i) => {
-      cols[i % numColumns].push(item);
-    });
-
-    return cols;
-  }, [deviceType, itemsToMap]);
-
   return (
     <main className="flex h-full w-full flex-col items-center justify-center">
       {/* SEKCJA ZAKŁADEK (Ukrywamy je, gdy jesteśmy w trybie wyszukiwania) */}
@@ -195,28 +185,16 @@ function App() {
       {currentItemsToDisplay === null ||
       (isLoading && currentItemsToDisplay.length === 0) ? (
         <div className="mt-10 font-Outfit text-xl font-bold">Loading...</div>
-      ) : currentItemsToDisplay.length === 0 ? (
-        // --- ZMIANA: POKAZUJEMY TEN KOMUNIKAT TYLKO GDY NIE WYSZUKUJEMY ---
-        !searchKeyword && (
-          <div className="mt-10 font-Outfit text-xl text-gray-500">
-            {activeTab === 'following'
-              ? "You aren't following anyone yet."
-              : 'No posts found.'}
-          </div>
-        )
       ) : (
-        <div className="flex w-full justify-center gap-x-3 px-3 lg:gap-x-8 lg:px-8">
-          {columnsData.map((columnItems, colIndex) => (
-            <div
-              key={colIndex}
-              className="flex w-0 flex-1 flex-col gap-y-3 lg:max-w-[340px] lg:gap-y-8"
-            >
-              {columnItems.map((item, i) => (
-                <PostCard key={item.id} {...item} deviceType={deviceType} />
-              ))}
-            </div>
-          ))}
-        </div>
+        <PostGrid
+          items={itemsToMap}
+          deviceType={deviceType}
+          emptyMessage={
+            activeTab === 'following'
+              ? "You aren't following anyone yet."
+              : 'No posts found.'
+          }
+        />
       )}
     </main>
   );
