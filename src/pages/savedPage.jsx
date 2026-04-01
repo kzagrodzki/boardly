@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import PostCard from '../components/postCard';
-import useDeviceType from '../components/deviceType';
 
 import { db } from '../firebase';
-// ZMIANA: Dodano 'documentId', który pozwala szukać dokumentów po ich ID
 import {
   collection,
   getDocs,
@@ -13,6 +10,10 @@ import {
   documentId,
 } from 'firebase/firestore';
 
+import PostCard from '../components/postCard';
+import PostGrid from '../components/postGrid';
+
+import useDeviceType from '../components/deviceType';
 import { useAuth } from '../context/AuthContext';
 
 function SavedPage() {
