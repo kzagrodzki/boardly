@@ -64,6 +64,14 @@ function CreatePostPage() {
       // Pobieramy publiczny link do wrzuconego zdjęcia
       const imageUrl = await getDownloadURL(fileRef);
 
+      const imageRatio = await new Promise((resolve) => {
+        const img = new Image();
+        img.src = URL.createObjectURL(selectedFile);
+        img.onload = () => {
+          resolve(img.height / img.width);
+        };
+      });
+
       const tagNames = tags.map((tag) => tag.name);
 
       // --- TWORZENIE TABLICY SŁÓW KLUCZOWYCH (DO WYSZUKIWARKI) ---
@@ -82,6 +90,7 @@ function CreatePostPage() {
         title: title,
         tags: tagNames,
         imageUrl: imageUrl,
+        imageRatio: imageRatio,
         createdAt: serverTimestamp(),
 
         // POLE DLA WYSZUKIWARKI
@@ -89,7 +98,7 @@ function CreatePostPage() {
 
         // DANE AUTORA
         authorId: user.uid,
-        authorName: user.displayName || 'Boardly User',
+        authorName: user.displayName,
         authorPhoto: user.photoURL || '',
       });
 
@@ -181,7 +190,7 @@ function CreatePostPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-1 md:w-4/5 md:gap-2 md:self-center lg:justify-start lg:gap-3">
+          <div className="flex flex-wrap justify-center gap-1 md:w-4/5 md:gap-2 md:self-center lg:justify-start lg:gap-3 lg:self-start">
             {tags.map((tag, index) => (
               <Tag
                 key={index}

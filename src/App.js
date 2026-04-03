@@ -101,6 +101,7 @@ function App() {
             title: data.title,
             image: data.imageUrl,
             tags: data.tags,
+            imageRatio: data.imageRatio,
           };
         });
 

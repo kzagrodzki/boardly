@@ -104,6 +104,7 @@ function PostPage() {
             title: doc.data().title,
             image: doc.data().imageUrl,
             tags: doc.data().tags || [],
+            imageRatio: doc.data().imageRatio,
           }));
 
           fetchedPosts = fetchedPosts.filter((p) => p.id !== id);
@@ -130,6 +131,7 @@ function PostPage() {
             id: doc.id,
             title: doc.data().title,
             image: doc.data().imageUrl,
+            imageRatio: doc.data().imageRatio,
           }));
           setSimilarPosts(fallbackPosts.filter((p) => p.id !== id));
         }
@@ -214,11 +216,11 @@ function PostPage() {
         <div className="flex flex-col lg:mx-0 lg:flex-row">
           <img
             src={post.imageUrl}
-            className="mx-auto mt-2 h-auto max-h-[66vh] w-auto max-w-[calc(100%-16px)] rounded-[20px] lg:mx-0 lg:mt-0 lg:max-h-[700px]"
+            className="mx-auto mt-2 h-auto max-h-[66vh] w-auto max-w-[calc(100%-16px)] rounded-[20px] lg:mx-0 lg:mt-0 lg:max-h-[70vh] lg:max-w-[50vw]"
             alt={post.title}
           />
 
-          <div className="flex flex-col items-start font-Outfit text-4xl leading-[80%] lg:w-[20vw] lg:gap-y-4 lg:p-3 lg:pt-16 lg:text-5xl">
+          <div className="flex flex-col items-start font-Outfit text-4xl leading-[80%] md:w-[35vw] lg:gap-y-4 lg:p-3 lg:pt-16 lg:text-5xl">
             <div className="my-3 flex w-screen flex-row justify-between px-4 lg:my-0 lg:w-full lg:px-0">
               <div className="flex w-min flex-col gap-y-2">
                 <span className="text-nowrap font-bold lg:text-wrap lg:break-words">
@@ -271,7 +273,7 @@ function PostPage() {
       </div>
 
       {similarPosts.length > 0 && (
-        <div className="mt-1 flex flex-wrap justify-center gap-x-3 rounded-t-[20px] px-6">
+        <div className="mt-1 flex flex-wrap justify-center rounded-t-[20px]">
           <div className="my-3 flex w-full flex-col items-center lg:mb-6 lg:mt-9">
             <span className="font-Outfit text-[30px] font-medium lg:text-[40px]">
               Similar Posts:
