@@ -321,7 +321,7 @@ function ProfilePage() {
   if (isLoading) {
     return (
       <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center font-Outfit text-2xl font-bold">
-        Loading...
+        {/* Loading... */}
       </main>
     );
   }

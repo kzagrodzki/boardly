@@ -4,8 +4,18 @@ export default function useDeviceType() {
   const getDeviceType = () => {
     const width = window.innerWidth;
 
-    if (width < 768) return 'mobile';
-    if (width < 1024) return 'tablet';
+    // ZADANIE SPECJALNE: Sprawdzamy, czy urządzenie obsługuje prawdziwy hover (myszkę)
+    const canHover = window.matchMedia(
+      '(hover: hover) and (pointer: fine)',
+    ).matches;
+
+    if (width < 640) return 'mobile';
+
+    // Jeśli szerokość jest typowa dla tabletu (< 1024)
+    // LUB jeśli jest szeroka, ale NIE ma myszki (np. wielki iPad Pro),
+    // uznajemy to za tablet (urządzenie dotykowe).
+    if (width < 1024 || !canHover) return 'tablet';
+
     return 'desktop';
   };
 

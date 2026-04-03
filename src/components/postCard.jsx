@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import calculateFontSize from './calculateFontSize';
 
 const baseWidth = 600;
-
 const sizeCache = new Map();
 
-function PostCard({ id, title, image }) {
+// 1. DODANO deviceType DO PROPSÓW
+function PostCard({ id, title, image, deviceType }) {
   const cardRef = useRef(null);
   const [scale, setScale] = useState(1);
   const [imgRatio, setImgRatio] = useState(null);
@@ -19,7 +19,6 @@ function PostCard({ id, title, image }) {
     img.src = image;
     img.onload = () => {
       setImgRatio(img.height / img.width);
-      console.log(img.height / img.width);
     };
   }, [image]);
 
@@ -27,7 +26,7 @@ function PostCard({ id, title, image }) {
 
   if (!imgRatio) {
     fontSize = undefined;
-    displayedTitle = title.toUpperCase();
+    displayedTitle = title.toUpperCase(); // Zabezpieczenie przed błędem undefined!
     baseHeight = 'auto';
   } else {
     const calculatedHeight = baseWidth * imgRatio;
@@ -63,6 +62,9 @@ function PostCard({ id, title, image }) {
     return () => observer.disconnect();
   }, []);
 
+  // 2. SPRAWDZAMY CZY TO PRAWDZIWY KOMPUTER (Z MYSZKĄ)
+  const isDesktop = deviceType === 'desktop';
+
   return (
     <div
       ref={cardRef}
@@ -71,7 +73,14 @@ function PostCard({ id, title, image }) {
       style={{ aspectRatio: 1 / (imgRatio || 1.3) }}
     >
       <h3
-        className="flex items-center justify-center whitespace-pre-wrap break-words bg-cover bg-center text-center font-Outfit font-extrabold text-[#ffffff] text-opacity-70 lg:bg-clip-text lg:text-opacity-0 lg:hover:bg-clip-content lg:hover:text-opacity-100"
+        // 3. WARUNKOWE KLASY ZAMIAST lg:
+        className={`flex items-center justify-center whitespace-pre-wrap break-words bg-cover bg-center text-center font-Outfit font-extrabold text-[#ffffff] ${
+          !imgRatio
+            ? 'opacity-0'
+            : isDesktop
+              ? 'bg-clip-text text-opacity-0 hover:bg-clip-content hover:text-opacity-100'
+              : 'text-opacity-70'
+        }`}
         style={{
           fontSize: fontSize,
           lineHeight: '75%',

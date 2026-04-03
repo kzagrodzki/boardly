@@ -133,7 +133,7 @@ function CreatePostPage() {
   };
 
   return (
-    <main className="flex w-full flex-col items-center md:h-[calc(100vh-80px)] md:pt-[10vh] lg:h-[calc(100vh-80px)]">
+    <main className="relative flex w-full flex-col items-center md:h-[calc(100vh-80px)] md:pt-[10vh] lg:h-[calc(100vh-80px)]">
       <div className="flex flex-col items-center pt-6 md:gap-4 md:pt-0 lg:flex-row lg:justify-center lg:gap-10">
         <UploadBox
           title={title.toUpperCase()}
@@ -202,7 +202,7 @@ function CreatePostPage() {
       <button
         onClick={handleCreatePost}
         disabled={isSubmitting}
-        className="mt-6 w-fit self-center rounded-[10px] bg-[#620a85] px-5 py-[10px] font-Outfit text-[20px] font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50 lg:absolute lg:bottom-4 lg:right-4 lg:block"
+        className="mt-6 w-fit self-center rounded-[10px] bg-[#620a85] px-5 py-[10px] font-Outfit text-[20px] font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50 md:absolute md:bottom-0 md:right-4 md:block lg:bottom-4"
       >
         {isSubmitting ? 'Uploading...' : 'Create Post'}
       </button>

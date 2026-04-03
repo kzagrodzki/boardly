@@ -23,7 +23,7 @@ const Layout = () => {
   return (
     <>
       <Navbar />
-      <BoardlyLogo />
+      {/* <BoardlyLogo /> */}
       <div className="content-container pb-20 lg:pb-4 lg:pt-16">
         <Outlet />
       </div>

@@ -134,7 +134,7 @@ function Navbar() {
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={handleSearch}
               placeholder="Search for ideas"
-              className="h-11 w-[580px] rounded-[20px] bg-[#EBEBEB] pl-4 font-Outfit font-semibold text-[#000000] placeholder:text-[#747474] focus:outline-none"
+              className="h-11 w-[40vw] max-w-[580px] rounded-[20px] bg-[#EBEBEB] pl-4 font-Outfit font-semibold text-[#000000] placeholder:text-[#747474] focus:outline-none"
             />
           </div>
 

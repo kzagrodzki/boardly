@@ -12,6 +12,7 @@ import {
   getDoc,
 } from 'firebase/firestore';
 
+import SkeletonGrid from './components/skeletonGrid';
 import PostGrid from './components/postGrid';
 import useDeviceType from './components/deviceType';
 
@@ -184,7 +185,8 @@ function App() {
       {/* RENDEROWANIE POSTÓW */}
       {currentItemsToDisplay === null ||
       (isLoading && currentItemsToDisplay.length === 0) ? (
-        <div className="mt-10 font-Outfit text-xl font-bold">Loading...</div>
+        // <SkeletonGrid deviceType={deviceType} />
+        <div></div>
       ) : (
         <PostGrid
           items={itemsToMap}
