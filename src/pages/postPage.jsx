@@ -216,25 +216,25 @@ function PostPage() {
         <div className="flex flex-col lg:mx-0 lg:flex-row">
           <img
             src={post.imageUrl}
-            className="mx-auto mt-2 h-auto max-h-[66vh] w-auto max-w-[calc(100%-16px)] rounded-[20px] lg:mx-0 lg:mt-0 lg:max-h-[70vh] lg:max-w-[50vw]"
+            className="lg:max-[700px] mx-auto mt-2 h-auto max-h-[66vh] w-auto max-w-[calc(100%-16px)] rounded-[20px] lg:mx-0 lg:mt-0 lg:max-w-[50vw]"
             alt={post.title}
           />
 
-          <div className="flex flex-col items-start font-Outfit text-4xl leading-[80%] md:w-[35vw] lg:gap-y-4 lg:p-3 lg:pt-16 lg:text-5xl">
+          <div className="flex w-min flex-col items-start font-Outfit lg:w-[min(30vw,370px)] lg:gap-y-4 lg:p-3 lg:pt-16">
             <div className="my-3 flex w-screen flex-row justify-between px-4 lg:my-0 lg:w-full lg:px-0">
-              <div className="flex w-min flex-col gap-y-2">
-                <span className="text-nowrap font-bold lg:text-wrap lg:break-words">
+              <div className="flex w-min flex-col gap-y-1 lg:gap-y-2">
+                <span className="text-nowrap text-[26px] font-bold leading-[80%] md:text-4xl lg:text-wrap lg:break-words lg:text-5xl">
                   {post.title}
                 </span>
 
                 <span
-                  className="flex cursor-pointer flex-row items-center gap-1 text-2xl font-medium transition-opacity hover:opacity-80 lg:text-3xl"
+                  className="flex cursor-pointer flex-row items-center gap-1 text-lg font-medium transition-opacity hover:opacity-80 md:text-2xl lg:text-3xl"
                   onClick={() => navigate(`/user/${post.authorData.username}`)}
                 >
                   <img
                     src={post.authorData.photoURL}
                     alt="Profile"
-                    className="aspect-square h-8 rounded-full shadow-sm"
+                    className="aspect-square h-6 rounded-full shadow-sm lg:h-8"
                   />
                   {post.authorData.username}
                 </span>
@@ -245,10 +245,12 @@ function PostPage() {
                     isLiked ? '/icons/heartRed.svg' : '/icons/heartBlack.svg'
                   }
                   onClick={ToggleLike}
-                  className={`h-10 cursor-pointer transition-transform active:scale-90 lg:h-11 ${isLikeLoading ? 'opacity-50' : 'opacity-100'}`}
+                  className={`aspect-square h-8 cursor-pointer transition-transform active:scale-90 md:h-10 lg:h-11 ${isLikeLoading ? 'opacity-50' : 'opacity-100'}`}
                   alt="Like"
                 />
-                <span className="text-4xl font-semibold">{likeCount}</span>
+                <span className="text-2xl font-semibold md:text-3xl lg:text-4xl">
+                  {likeCount}
+                </span>
               </div>
             </div>
 
@@ -297,7 +299,7 @@ function Tag({ tagName, color, i, onClick }) {
     <span
       onClick={onClick}
       style={{ backgroundColor: color }}
-      className="flex cursor-pointer items-center gap-3 text-nowrap rounded-[10px] px-4 py-2 font-Outfit text-[18px] font-bold text-white transition-opacity hover:opacity-80 md:text-[26px]"
+      className="flex cursor-pointer items-center gap-3 text-nowrap rounded-[10px] px-4 py-2 font-Outfit text-base font-bold text-white transition-opacity hover:opacity-80 md:text-2xl"
     >
       {tagName}
     </span>

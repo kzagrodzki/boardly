@@ -149,7 +149,7 @@ function CreatePostPage() {
           onImageSelect={setSelectedFile}
         />
 
-        <div className="mt-4 flex w-[90vw] max-w-[450px] flex-col md:mt-0 md:max-w-none lg:h-[585px] lg:w-[450px] lg:flex-col">
+        <div className="mt-4 flex w-[90vw] max-w-[450px] flex-col md:mt-0 md:max-w-none lg:h-[585px] lg:w-[450px] lg:max-w-[35vw] lg:flex-col">
           <div className="contents md:flex md:flex-row md:justify-center md:gap-x-4 lg:contents">
             <div className="contents md:flex md:w-[calc(50%-8px)] md:flex-col lg:contents">
               <StyledInput

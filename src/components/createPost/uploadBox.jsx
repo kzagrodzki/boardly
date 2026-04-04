@@ -60,7 +60,7 @@ function UploadBox({ title, onImageSelect }) {
 
   return (
     <div
-      className={`relative flex max-h-[60vh] max-w-[90vw] flex-col items-center justify-center rounded-[20px] md:h-[480px] lg:mb-0 lg:mt-0 lg:h-[585px] lg:max-h-none ${
+      className={`relative flex max-h-[60vh] max-w-[90vw] flex-col items-center justify-center rounded-[20px] md:h-[480px] md:min-h-[300px] lg:mb-0 lg:mt-0 lg:h-[585px] lg:max-h-none lg:max-w-[60vw] ${
         !image
           ? 'h-[60vh] w-[90vw] max-w-[450px] cursor-pointer bg-[#EBEBEB] md:max-w-none lg:w-[450px]'
           : ''
