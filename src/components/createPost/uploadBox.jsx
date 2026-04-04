@@ -60,10 +60,11 @@ function UploadBox({ title, onImageSelect }) {
 
   return (
     <div
-      className={`relative flex max-h-[60vh] max-w-[90vw] flex-col items-center justify-center rounded-[20px] md:h-[480px] md:min-h-[300px] lg:mb-0 lg:mt-0 lg:h-[585px] lg:max-h-none lg:max-w-[60vw] ${
+      className={`relative flex flex-col items-center justify-center rounded-[20px] lg:mb-0 lg:mt-0 ${
         !image
-          ? 'h-[60vh] w-[90vw] max-w-[450px] cursor-pointer bg-[#EBEBEB] md:max-w-none lg:w-[450px]'
-          : ''
+          ? 'h-[60vh] w-[90vw] max-w-[450px] cursor-pointer bg-[#EBEBEB] md:h-[480px] md:min-h-[300px] md:max-w-none lg:h-[585px] lg:w-[450px]'
+          : // ZMIANA: W trybie ze zdjęciem, pozwalamy Tailwindowi wyliczyć idealną wysokość, która nie łamie proporcji!
+            'h-[min(60vh,calc(90vw*var(--ratio)))] w-auto md:h-[min(480px,calc(80vw*var(--ratio)))] lg:h-[min(585px,calc(55vw*var(--ratio)))]'
       }`}
       onDragOver={(e) => {
         e.preventDefault();
@@ -72,7 +73,12 @@ function UploadBox({ title, onImageSelect }) {
       onDragLeave={() => setDragOver(false)}
       onDrop={onDrop}
       onClick={() => (!image ? fileInputRef.current.click() : null)}
-      style={image && imgRatio ? { aspectRatio: 1 / imgRatio } : {}}
+      // ZMIANA: Przekazujemy imgRatio bezpośrednio jako zmienną CSS (--ratio)
+      style={
+        image
+          ? { aspectRatio: 1 / (imgRatio || 1.3), '--ratio': imgRatio || 1.3 }
+          : {}
+      }
     >
       <input
         ref={fileInputRef}
@@ -83,7 +89,7 @@ function UploadBox({ title, onImageSelect }) {
       />
 
       {!image ? (
-        // WIDOK BEZ ZDJĘCIA (DEFAULT)
+        // WIDOK BEZ ZDJĘCIA
         <>
           <img
             src="/icons/uploadIcon.svg"
@@ -95,7 +101,7 @@ function UploadBox({ title, onImageSelect }) {
           </span>
         </>
       ) : (
-        // WIDOK PO WGRANIU ZDJĘCIA (COOL DESIGN)
+        // WIDOK PO WGRANIU ZDJĘCIA
         <div className="animate-fadeInScaleOut relative h-full w-full">
           {title ? (
             <PostCardUpload image={image} title={title} imgRatio={imgRatio} />
@@ -107,7 +113,6 @@ function UploadBox({ title, onImageSelect }) {
             />
           )}
 
-          {/* PERMANENTNY PRZYCISK USUWANIA W PRAWYM GÓRNYM ROGU */}
           <button
             onClick={removeImage}
             title="Remove image"

@@ -143,7 +143,7 @@ function CreatePostPage() {
 
   return (
     <main className="relative flex w-full flex-col items-center md:h-[calc(100vh-80px)] md:pt-[10vh] lg:h-[calc(100vh-80px)]">
-      <div className="flex flex-col items-center pt-6 md:gap-4 md:pt-0 lg:flex-row lg:justify-center lg:gap-10">
+      <div className="flex flex-col items-center pt-6 md:gap-4 md:pt-0 lg:flex-row lg:items-start lg:justify-center lg:gap-10">
         <UploadBox
           title={title.toUpperCase()}
           onImageSelect={setSelectedFile}
