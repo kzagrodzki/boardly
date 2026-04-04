@@ -345,12 +345,10 @@ function ProfilePage() {
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black bg-opacity-80 p-4 backdrop-blur-sm">
           <div className="relative flex w-full max-w-[500px] flex-col overflow-hidden rounded-[32px] bg-white shadow-2xl">
             <div className="p-6 pb-4 text-center">
-              <h2 className="font-Outfit text-2xl font-bold text-gray-800">
+              <h2 className="font-Outfit text-2xl font-bold">
                 Crop your picture
               </h2>
-              <p className="text-sm text-gray-500">
-                Pinch or scroll to zoom, drag to move
-              </p>
+              <p className="text-sm">Pinch or scroll to zoom, drag to move</p>
             </div>
 
             <div className="relative h-[50vh] w-full touch-none overscroll-none bg-white">
@@ -385,7 +383,7 @@ function ProfilePage() {
                     setIsCropModalOpen(false);
                     setImageToCrop(null);
                   }}
-                  className="flex-1 rounded-full bg-gray-200 px-4 py-3 font-bold text-gray-800 transition-colors hover:bg-gray-300"
+                  className="flex-1 rounded-full bg-[#f1f1f1] px-4 py-3 font-bold transition-colors hover:bg-[#e2e2e2]"
                 >
                   Cancel
                 </button>
@@ -450,12 +448,12 @@ function ProfilePage() {
               )}
             </div>
           ) : (
-            <h1 className="text-4xl font-bold text-gray-900 lg:text-5xl">
+            <h1 className="text-4xl font-bold lg:text-5xl">
               {currentUser.displayName || 'user'}
             </h1>
           )}
 
-          <div className="mt-4 flex flex-row items-center gap-x-4 text-lg font-medium text-gray-800">
+          <div className="mt-4 flex flex-row items-center gap-x-4 text-lg font-medium">
             <span
               className="cursor-pointer transition-colors hover:text-black hover:underline"
               onClick={() => handleOpenModal('followers')}
@@ -503,7 +501,7 @@ function ProfilePage() {
                   viewBox="0 0 24 24"
                   strokeWidth={2}
                   stroke="currentColor"
-                  className="h-6 w-6 text-gray-800"
+                  className="h-6 w-6"
                 >
                   <path
                     strokeLinecap="round"
@@ -525,7 +523,7 @@ function ProfilePage() {
                   setNewUsername(currentUser.displayName || '');
                   setError('');
                 }}
-                className="h-12 rounded-full bg-gray-300 px-6 font-bold text-gray-800 transition-colors hover:bg-gray-400"
+                className="h-12 rounded-full bg-[#f1f1f1] px-6 font-bold transition-colors hover:bg-[#e2e2e2]"
               >
                 Cancel
               </button>
@@ -540,7 +538,7 @@ function ProfilePage() {
           ) : (
             <button
               onClick={() => setIsEditing(true)}
-              className="h-12 rounded-full bg-[#e0e0e0] px-8 font-bold text-black transition-colors hover:bg-[#d1d1d1]"
+              className="h-12 rounded-full bg-[#f1f1f1] px-8 font-bold transition-colors hover:bg-[#e2e2e2]"
             >
               Edit Profile
             </button>
@@ -566,22 +564,22 @@ function ProfilePage() {
           >
             <button
               onClick={() => setModalType(null)}
-              className="absolute right-5 top-4 text-3xl font-bold leading-none text-gray-400 hover:text-gray-800"
+              className="absolute right-5 top-4 text-3xl font-bold leading-none"
             >
               &times;
             </button>
 
-            <h2 className="mb-6 mt-2 text-center font-Outfit text-2xl font-bold text-gray-800">
+            <h2 className="mb-6 mt-2 text-center font-Outfit text-2xl font-bold">
               {modalType === 'followers' ? 'Followers' : 'Following'}
             </h2>
 
             <div className="flex max-h-[400px] flex-col gap-4 overflow-y-auto pr-2">
               {isModalLoading ? (
-                <p className="text-center font-Outfit font-medium text-gray-500">
+                <p className="text-center font-Outfit font-medium">
                   Loading...
                 </p>
               ) : modalUsers.length === 0 ? (
-                <p className="text-center font-Outfit font-medium text-gray-500">
+                <p className="text-center font-Outfit font-medium">
                   {modalType === 'followers'
                     ? 'No followers yet.'
                     : "You aren't following anyone."}
@@ -601,7 +599,7 @@ function ProfilePage() {
                       alt={user.username}
                       className="h-12 w-12 rounded-full object-cover shadow-sm"
                     />
-                    <span className="font-Outfit text-lg font-semibold text-gray-800">
+                    <span className="font-Outfit text-lg font-semibold">
                       @{user.username}
                     </span>
                   </div>

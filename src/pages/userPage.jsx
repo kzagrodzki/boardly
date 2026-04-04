@@ -193,16 +193,16 @@ function UserPage() {
 
         {/* Nazwa i statystyki */}
         <div className="mt-4 flex flex-col items-center">
-          <h1 className="text-4xl font-bold text-gray-900 lg:text-5xl">
+          <h1 className="text-4xl font-bold lg:text-5xl">
             {userData.username || 'user'}
           </h1>
 
-          <div className="mt-4 flex flex-row items-center gap-x-4 text-lg font-medium text-gray-800">
-            <span className="cursor-pointer transition-colors hover:text-black hover:underline">
+          <div className="mt-4 flex flex-row items-center gap-x-4 text-lg font-medium">
+            <span className="transition-colors hover:text-black hover:underline">
               <strong>{userData.followersCount || 0}</strong> followers
             </span>
             <span className="text-gray-300">•</span>
-            <span className="cursor-pointer transition-colors hover:text-black hover:underline">
+            <span className="transition-colors hover:text-black hover:underline">
               <strong>{userData.following?.length || 0}</strong> following
             </span>
           </div>
@@ -241,7 +241,7 @@ function UserPage() {
                 viewBox="0 0 24 24"
                 strokeWidth={2}
                 stroke="currentColor"
-                className="h-6 w-6 text-gray-800"
+                className="h-6 w-6"
               >
                 <path
                   strokeLinecap="round"
@@ -262,7 +262,7 @@ function UserPage() {
               disabled={isFollowLoading}
               className={`h-12 rounded-full px-8 font-bold transition-colors disabled:opacity-50 ${
                 isFollowing
-                  ? 'bg-[#f1f1f1] text-gray-800 hover:bg-[#e2e2e2]'
+                  ? 'bg-[#f1f1f1] hover:bg-[#e2e2e2]'
                   : 'bg-[#620a85] text-white hover:bg-[#50086c]'
               }`}
             >

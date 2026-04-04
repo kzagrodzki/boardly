@@ -142,12 +142,21 @@ function CreatePostPage() {
   };
 
   return (
-    <main className="relative flex w-full flex-col items-center md:h-[calc(100vh-80px)] md:pt-[10vh] lg:h-[calc(100vh-80px)]">
+    <main className="relative flex w-full flex-col items-center pb-20 md:pt-[5vh] lg:h-[calc(100vh-80px)] lg:pb-0">
       <div className="flex flex-col items-center pt-6 md:gap-4 md:pt-0 lg:flex-row lg:items-start lg:justify-center lg:gap-10">
-        <UploadBox
-          title={title.toUpperCase()}
-          onImageSelect={setSelectedFile}
-        />
+        <div className="flex w-full flex-col items-center justify-center">
+          <UploadBox
+            title={title.toUpperCase()}
+            onImageSelect={setSelectedFile}
+          />
+
+          {/* Informacja pod boksem, widoczna tylko gdy wybrano plik */}
+          {selectedFile && (
+            <span className="mt-1 font-Outfit text-sm text-gray-500">
+              Click on the image to remove it.
+            </span>
+          )}
+        </div>
 
         <div className="mt-4 flex w-[90vw] max-w-[450px] flex-col md:mt-0 md:max-w-none lg:h-[585px] lg:w-[450px] lg:max-w-[35vw] lg:flex-col">
           <div className="contents md:flex md:flex-row md:justify-center md:gap-x-4 lg:contents">
@@ -208,12 +217,41 @@ function CreatePostPage() {
           </div>
         </div>
       </div>
+      {/* <button
+        onClick={handleCreatePost}
+        disabled={isSubmitting}
+        className="mt-6 w-fit self-center rounded-[10px] bg-[#620a85] px-5 py-[10px] font-Outfit text-[20px] font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50 lg:absolute lg:bottom-4 lg:right-4 lg:block"
+      >
+        {isSubmitting ? 'Uploading...' : 'Create Post'}
+      </button> */}
+
       <button
         onClick={handleCreatePost}
         disabled={isSubmitting}
-        className="mt-6 w-fit self-center rounded-[10px] bg-[#620a85] px-5 py-[10px] font-Outfit text-[20px] font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50 md:absolute md:bottom-0 md:right-4 md:block lg:bottom-4"
+        className="fixed bottom-[80px] right-4 z-[100] flex items-center justify-center gap-2 rounded-full bg-[#620a85] px-5 py-3 font-Outfit text-[16px] font-bold text-white shadow-lg transition-all duration-300 hover:scale-105 hover:bg-[#50086c] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 md:bottom-[88px] md:right-6 md:px-6 md:text-[18px] lg:absolute lg:bottom-4 lg:right-4 lg:rounded-[10px] lg:px-5 lg:py-[10px] lg:text-[20px] lg:shadow-none lg:hover:scale-100 lg:active:scale-100"
       >
-        {isSubmitting ? 'Uploading...' : 'Create Post'}
+        {isSubmitting ? (
+          'Uploading...'
+        ) : (
+          <>
+            <span>Create Post</span>
+            {/* Mała, zgrabna ikonka plusa (widoczna tylko na telefonach/tabletach) */}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={3}
+              stroke="currentColor"
+              className="h-4 w-4 lg:hidden"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 4.5v15m7.5-7.5h-15"
+              />
+            </svg>
+          </>
+        )}
       </button>
     </main>
   );
@@ -223,14 +261,11 @@ function Tag({ tagName, color, onRemove, i }) {
   return (
     <span
       style={{ backgroundColor: color }}
-      className="flex items-center gap-3 rounded-[10px] px-4 py-2 font-Outfit text-[18px] font-bold text-white hover:opacity-70 md:text-[26px]"
+      onClick={() => onRemove(i)}
+      className="flex cursor-pointer items-center gap-3 rounded-[10px] px-4 py-2 font-Outfit text-[18px] font-bold text-white shadow-sm hover:opacity-70 md:text-[26px]"
     >
       {tagName}
-      <img
-        src="/icons/removeTag.svg"
-        className="w-6 cursor-pointer md:w-8"
-        onClick={() => onRemove(i)}
-      />
+      <img src="/icons/removeTag.svg" className="w-6 md:w-8" />
     </span>
   );
 }
