@@ -253,21 +253,21 @@ function WelcomePage() {
         <div className="snap-section relative flex h-screen w-full flex-col items-center justify-center overflow-hidden">
           <div className="absolute top-32 z-20 flex h-[calc(100vh-128px)] w-full flex-col items-center justify-between">
             <div className="flex w-full max-w-[1000px] flex-col items-center px-4 text-center">
-              <h1 className="font-Outfit text-4xl font-semibold leading-none sm:text-6xl lg:text-[81px]">
+              <h1 className="font-Outfit text-[34px] font-semibold leading-none sm:text-6xl lg:text-[81px]">
                 Find inspiration for
               </h1>
               <h1
-                className={`font-Outfit text-4xl font-semibold leading-none sm:text-6xl lg:text-[81px] ${isChanging ? (direction === 1 ? 'animate-slideOutRight' : 'animate-slideOutLeft') : direction === 1 ? 'animate-slideInLeft' : 'animate-slideInRight'}`}
+                className={`font-Outfit text-[34px] font-semibold leading-none sm:text-6xl lg:text-[81px] ${isChanging ? (direction === 1 ? 'animate-slideOutRight' : 'animate-slideOutLeft') : direction === 1 ? 'animate-slideInLeft' : 'animate-slideInRight'}`}
                 style={{ color: categoryColor }}
               >
                 {title}
               </h1>
-              <div className="mt-6 flex w-48 flex-row justify-between">
+              <div className="mt-3 flex w-32 flex-row justify-between md:mt-6 md:w-48">
                 {[0, 1, 2].map((i) => (
                   <div
                     key={i}
                     onClick={() => handleCategoryChange(i)}
-                    className="h-6 w-6 cursor-pointer rounded-full transition-all hover:scale-125"
+                    className="aspect-square w-3 cursor-pointer rounded-full transition-all hover:scale-125 sm:w-4 md:w-6"
                     style={{
                       backgroundColor:
                         activeCategory === i ? categoryColor : '#DBDBDB',
@@ -393,7 +393,7 @@ function WelcomePage() {
         <div className="snap-section flex min-h-screen flex-col">
           <section className="flex flex-grow flex-col justify-center bg-white px-6 text-center">
             <div className="mx-auto items-center">
-              <p className="mb-12 max-w-2xl text-base font-light text-gray-500 sm:text-xl">
+              <p className="mb-12 text-base font-light text-gray-500 md:text-xl">
                 <a
                   className="font-bold text-[#620a85]"
                   href="https://github.com/kzagrodzki/boardly"
@@ -402,9 +402,9 @@ function WelcomePage() {
                 >
                   Boardly{' '}
                 </a>
-                is a “Masonry Layout” application inspired by
+                is an application inspired by
                 <a
-                  className="font-bold"
+                  className="font-bold text-[#e60023]"
                   href="https://www.pinterest.com"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -413,7 +413,19 @@ function WelcomePage() {
                   Pinterest.
                 </a>
                 <br />
-                Built with React and Tailwind CSS.
+                Built with React, Tailwind CSS and Firebase.
+                <br />
+                Made for
+                <a
+                  className="font-bold text-[#620a85]"
+                  href="https://github.com/kzagrodzki"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {' '}
+                  @kzagrodzki
+                </a>
+                `s portfolio.
               </p>
             </div>
           </section>
@@ -462,7 +474,7 @@ function WelcomePage() {
     const deviceType = useDeviceType();
 
     // ----------------------------------------------------
-    // LOGIKA DLA MOBILE (3 kolumny, 12 zdjęć, fala)
+    // LOGIKA DLA MOBILE (3 kolumny, 12 zdjęć)
     // ----------------------------------------------------
     if (deviceType === 'mobile') {
       const pool = [];
@@ -479,9 +491,9 @@ function WelcomePage() {
 
       return (
         <div
-          className={`z-10 flex h-full w-full gap-2 px-2 pt-[35vh] ${isChanging ? 'animate-fadeDown' : 'animate-fadeUp'}`}
+          className={`absolute bottom-[-2vh] left-0 right-0 z-10 flex h-[65vh] w-full gap-[1px] px-[1px] ${isChanging ? 'animate-fadeDown' : 'animate-fadeUp'}`}
         >
-          <div className="flex flex-1 flex-col gap-2">
+          <div className="flex flex-1 flex-col gap-[1px]">
             {col1.map((src, idx) => (
               <img
                 key={idx}
@@ -492,7 +504,7 @@ function WelcomePage() {
             ))}
           </div>
 
-          <div className="mt-12 flex flex-1 flex-col gap-2">
+          <div className="mt-12 flex flex-1 flex-col gap-[1px]">
             {col2.map((src, idx) => (
               <img
                 key={idx}
@@ -503,7 +515,7 @@ function WelcomePage() {
             ))}
           </div>
 
-          <div className="flex flex-1 flex-col gap-2">
+          <div className="flex flex-1 flex-col gap-[1px]">
             {col3.map((src, idx) => (
               <img
                 key={idx}
@@ -518,7 +530,7 @@ function WelcomePage() {
     }
 
     // ----------------------------------------------------
-    // LOGIKA DLA TABLET / DESKTOP (Fala, Padding FIX)
+    // LOGIKA DLA TABLET / DESKTOP (Fala)
     // ----------------------------------------------------
     let topPadding = -90;
     let halfwayPoint = 3;
@@ -526,14 +538,23 @@ function WelcomePage() {
 
     return (
       <div
-        // DODAŁEM md:pt-[30vh] - to naprawia nachodzenie na tekst na tablecie
-        className={`z-10 flex h-full gap-1 md:pt-[30vh] lg:gap-2 lg:px-2 lg:pt-[20vh] ${isChanging ? 'animate-fadeDown' : 'animate-fadeUp'}`}
+        className={`absolute bottom-[12.5vh] left-0 right-0 z-10 flex h-[50vh] justify-center gap-1 px-1 lg:bottom-[-2vh] lg:h-[60vh] lg:gap-2 lg:px-2 2xl:h-[75vh] ${isChanging ? 'animate-fadeDown' : 'animate-fadeUp'}`}
       >
         {images1.map((src, i) => {
+          // Ucinamy 6. i 7. kolumnę na tablecie
           if (i >= 5 && deviceType === 'tablet') return null;
 
           if (i < halfwayPoint) topPadding += 90;
           else topPadding -= 90;
+
+          // Odzyskujemy 4 obcięte zdjęcia i przypisujemy do odpowiednich kolumn
+          let extraImage = null;
+          if (deviceType === 'tablet') {
+            if (i === 0) extraImage = images1[5]; // Do 1. kolumny
+            if (i === 1) extraImage = images2[5]; // Do 2. kolumny
+            if (i === 3) extraImage = images1[6]; // Do 4. kolumny
+            if (i === 4) extraImage = images2[6]; // Do 5. kolumny
+          }
 
           return (
             <div
@@ -541,18 +562,31 @@ function WelcomePage() {
               className="flex flex-col gap-1 lg:gap-2"
               style={{ marginTop: `${topPadding}px` }}
             >
+              {/* Pierwsze zdjęcie */}
               <img
                 src={src}
                 className="animate-fadeUp w-full rounded-[20px] opacity-0"
                 style={{ animationDelay: `${i * 0.1}s` }}
                 alt=""
               />
+
+              {/* Drugie zdjęcie */}
               <img
                 src={images2[i]}
                 className="animate-fadeUp w-full rounded-[20px] opacity-0"
                 style={{ animationDelay: `${i * 0.1 + 0.3}s` }}
                 alt=""
               />
+
+              {/* Trzecie zdjęcie (tylko na tablecie dla odzyskanych grafik) */}
+              {extraImage && (
+                <img
+                  src={extraImage}
+                  className="animate-fadeUp w-full rounded-[20px] opacity-0"
+                  style={{ animationDelay: `${i * 0.1 + 0.6}s` }}
+                  alt=""
+                />
+              )}
             </div>
           );
         })}

@@ -1,7 +1,5 @@
-zmiana czcionki profilePage na mobile,
-limit znaków username
+zmiana czcionki profilePage na mobile?
 limit znakow tag
-////przejrzenie profile i userpage-zrobione
 zmiana button createPostPage
 zmiana WelcomePage(photosBackground, ostatnia sekcja)
 
