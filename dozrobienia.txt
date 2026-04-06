@@ -1,0 +1,16 @@
+zmiana czcionki profilePage na mobile,
+limit znaków username
+limit znakow tag
+////przejrzenie profile i userpage-zrobione
+zmiana button createPostPage
+zmiana WelcomePage(photosBackground, ostatnia sekcja)
+
+zmiana svg w profile i userPage
+
+sprawdzenie semantyki w całej aplikacji
+spradzenie czy useMemo ma sens
+
+15000 GBP/month
+supreme box logo
+bape shark hoodie
+rolex rainbow daytona

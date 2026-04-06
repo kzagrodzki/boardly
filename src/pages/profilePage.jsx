@@ -1,12 +1,4 @@
-import React, {
-  useState,
-  useEffect,
-  useMemo,
-  useRef,
-  useCallback,
-} from 'react';
-import { useNavigate } from 'react-router-dom';
-import Cropper from 'react-easy-crop';
+import React, { useState, useEffect, useRef } from 'react';
 
 import { db, storage } from '../firebase';
 import { updateProfile } from 'firebase/auth';
@@ -17,9 +9,7 @@ import {
   orderBy,
   where,
   doc,
-  setDoc,
   getDoc,
-  writeBatch,
 } from 'firebase/firestore';
 import {
   ref,
@@ -31,6 +21,12 @@ import {
 import PostGrid from '../components/postGrid';
 import useDeviceType from '../components/deviceType';
 import { useAuth } from '../context/AuthContext';
+
+import ShareButton from '../components/profilePage/shareButton';
+import UserListModal from '../components/profilePage/userListModal';
+import ImageCropModal from '../components/profilePage/imageCropModal';
+
+import { updateUserProfileInDB } from '../services/userUtils';
 
 const createImage = (url) =>
   new Promise((resolve, reject) => {
@@ -81,7 +77,6 @@ function ProfilePage() {
   const [isLoading, setIsLoading] = useState(true);
 
   const { currentUser } = useAuth();
-  const navigate = useNavigate();
 
   const [isEditing, setIsEditing] = useState(false);
   const [newUsername, setNewUsername] = useState('');
@@ -95,13 +90,8 @@ function ProfilePage() {
   const [isModalLoading, setIsModalLoading] = useState(false);
 
   const [imageToCrop, setImageToCrop] = useState(null);
-  const [crop, setCrop] = useState({ x: 0, y: 0 });
-  const [zoom, setZoom] = useState(1);
-  const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
-  const [isCropModalOpen, setIsCropModalOpen] = useState(false);
 
-  // --- NOWY STAN DO KOPIOWANIA LINKU ---
-  const [isCopied, setIsCopied] = useState(false);
+  const [isCropModalOpen, setIsCropModalOpen] = useState(false);
 
   const deviceType = useDeviceType();
   const fileInputRef = useRef(null);
@@ -198,13 +188,10 @@ function ProfilePage() {
     }
   };
 
-  const onCropComplete = useCallback((croppedArea, croppedAreaPixels) => {
-    setCroppedAreaPixels(croppedAreaPixels);
-  }, []);
-
-  const handleCropApply = async () => {
+  const handleCropApply = async (imageSrc, areaPixels) => {
     try {
-      const croppedImage = await getCroppedImg(imageToCrop, croppedAreaPixels);
+      // getCroppedImg używa teraz danych podanych w nawiasach przez modal
+      const croppedImage = await getCroppedImg(imageSrc, areaPixels);
 
       setSelectedFile(croppedImage.file);
       setPreviewUrl(croppedImage.url);
@@ -263,41 +250,16 @@ function ProfilePage() {
         updatedPhotoURL = await getDownloadURL(fileRef);
       }
 
-      // 3. Aktualizacja na koncie Auth
       await updateProfile(currentUser, {
         displayName: finalUsername,
         photoURL: updatedPhotoURL,
       });
 
-      // --- 4. BATCH WRITES (Hurtowa aktualizacja bazy NoSQL) ---
-      const batch = writeBatch(db);
-
-      // Dodajemy do batcha aktualizację głównego dokumentu usera
-      const userDocRef = doc(db, 'users', currentUser.uid);
-      batch.set(
-        userDocRef,
-        {
-          username: finalUsername,
-          photoURL: updatedPhotoURL || '',
-        },
-        { merge: true },
+      await updateUserProfileInDB(
+        currentUser.uid,
+        finalUsername,
+        updatedPhotoURL,
       );
-
-      // Szukamy wszystkich postów tego autora
-      const postsRef = collection(db, 'posts');
-      const qPosts = query(postsRef, where('authorId', '==', currentUser.uid));
-      const postsSnapshot = await getDocs(qPosts);
-
-      // Dla każdego znalezionego posta dodajemy operację update do batcha
-      postsSnapshot.forEach((postDoc) => {
-        batch.update(postDoc.ref, {
-          authorName: finalUsername, // Aktualizujemy nazwę w starych postach!
-          authorPhoto: updatedPhotoURL || '', // Aktualizujemy zdjęcie w starych postach!
-        });
-      });
-
-      // Wykonujemy wszystkie zaplanowane operacje naraz!
-      await batch.commit();
       // ---------------------------------------------------------
 
       window.location.reload();
@@ -306,17 +268,6 @@ function ProfilePage() {
       setError('An error occurred while saving.');
       setIsSaving(false);
     }
-  };
-  // --- NOWA FUNKCJA DO UDOSTĘPNIANIA ---
-  const handleShareProfile = () => {
-    // Generujemy link do publicznego profilu (zamiast /profile, dajemy /user/Nick)
-    const publicProfileUrl = `${window.location.origin}/user/${currentUser.displayName}`;
-    navigator.clipboard.writeText(publicProfileUrl);
-    setIsCopied(true);
-
-    setTimeout(() => {
-      setIsCopied(false);
-    }, 2000);
   };
 
   if (isLoading) {
@@ -342,61 +293,15 @@ function ProfilePage() {
     <main className="mb-8 flex h-full w-full flex-col items-center pt-8 font-Outfit lg:pt-16">
       {/* MODAL DO KADROWANIA ZDJĘCIA */}
       {isCropModalOpen && imageToCrop && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black bg-opacity-80 p-4 backdrop-blur-sm">
-          <div className="relative flex w-full max-w-[500px] flex-col overflow-hidden rounded-[32px] bg-white shadow-2xl">
-            <div className="p-6 pb-4 text-center">
-              <h2 className="font-Outfit text-2xl font-bold">
-                Crop your picture
-              </h2>
-              <p className="text-sm">Pinch or scroll to zoom, drag to move</p>
-            </div>
-
-            <div className="relative h-[50vh] w-full touch-none overscroll-none bg-white">
-              <Cropper
-                image={imageToCrop}
-                crop={crop}
-                zoom={zoom}
-                aspect={1}
-                cropShape="round"
-                showGrid={false}
-                onCropChange={setCrop}
-                onCropComplete={onCropComplete}
-                onZoomChange={setZoom}
-              />
-            </div>
-
-            <div className="flex flex-col gap-4 p-6">
-              <input
-                type="range"
-                value={zoom}
-                min={1}
-                max={3}
-                step={0.1}
-                aria-labelledby="Zoom"
-                onChange={(e) => setZoom(Number(e.target.value))}
-                className="mx-auto w-full max-w-[300px] border-none bg-transparent accent-[#620a85] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus:ring-0"
-              />
-
-              <div className="flex justify-between gap-4 pt-2">
-                <button
-                  onClick={() => {
-                    setIsCropModalOpen(false);
-                    setImageToCrop(null);
-                  }}
-                  className="flex-1 rounded-full bg-[#f1f1f1] px-4 py-3 font-bold transition-colors hover:bg-[#e2e2e2]"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleCropApply}
-                  className="flex-1 rounded-full bg-[#620a85] px-4 py-3 font-bold text-white transition-colors hover:bg-[#50086c]"
-                >
-                  Apply
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <ImageCropModal
+          imageSrc={imageToCrop}
+          onClose={() => {
+            setIsCropModalOpen(false);
+            setImageToCrop(null);
+          }}
+          onConfirm={handleCropApply}
+          isProcessing={false} // Nie potrzebujemy tu paska ładowania
+        />
       )}
 
       {/* --- NOWY CZYSTY NAGŁÓWEK PROFILU --- */}
@@ -430,26 +335,33 @@ function ProfilePage() {
         {/* Dane Użytkownika / Edycja */}
         <div className="mt-4 flex flex-col items-center">
           {isEditing ? (
-            <div className="flex flex-col items-center gap-1">
+            <div className="flex flex-col items-center">
               <input
                 type="text"
                 value={newUsername}
                 onChange={(e) => {
-                  setNewUsername(e.target.value);
-                  setError('');
+                  const val = e.target.value;
+                  // Jeśli użytkownik wpisze 15. znak, ignorujemy go i wywalamy błąd
+                  if (val.length > 14) {
+                    setError('Maximum 14 characters allowed.');
+                  } else {
+                    // W przeciwnym razie aktualizujemy tekst i czyścimy ewentualne błędy
+                    setNewUsername(val);
+                    setError('');
+                  }
                 }}
-                placeholder="Username"
-                className="rounded-xl border-2 border-gray-200 bg-gray-50 px-4 py-2 text-center text-3xl font-bold outline-none transition-colors focus:border-[#620a85] lg:text-4xl"
+                // placeholder="Username"
+                className="text-center text-4xl font-bold text-gray-600 outline-none lg:text-5xl lg:leading-tight"
               />
-              {error && (
-                <span className="text-sm font-semibold text-red-500">
-                  {error}
-                </span>
-              )}
+              <span
+                className={`font-Outfit text-[13px] font-medium text-[#ff0000] md:text-base lg:text-base ${error ? 'visible' : 'invisible'}`}
+              >
+                {error || '\u00A0'}
+              </span>
             </div>
           ) : (
-            <h1 className="text-4xl font-bold lg:text-5xl">
-              {currentUser.displayName || 'user'}
+            <h1 className="text-4xl font-bold lg:text-5xl lg:leading-tight">
+              {currentUser.displayName}
             </h1>
           )}
 
@@ -474,43 +386,9 @@ function ProfilePage() {
         <div className="mt-6 flex items-center justify-center gap-3">
           {/* Przycisk Udostępniania (Znika w trybie edycji) */}
           {!isEditing && (
-            <button
-              onClick={handleShareProfile}
-              title="Copy public profile link"
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f1f1f1] transition-colors hover:bg-[#e2e2e2]"
-            >
-              {isCopied ? (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={2.5}
-                  stroke="currentColor"
-                  className="h-6 w-6 text-green-600"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M4.5 12.75l6 6 9-13.5"
-                  />
-                </svg>
-              ) : (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={2}
-                  stroke="currentColor"
-                  className="h-6 w-6"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-                  />
-                </svg>
-              )}
-            </button>
+            <ShareButton
+              profileUrl={`${window.location.origin}/user/${currentUser.displayName}`}
+            />
           )}
 
           {isEditing ? (
@@ -552,63 +430,13 @@ function ProfilePage() {
         emptyMessage="You haven't created any posts yet."
       />
 
-      {/* MODAL WYŚWIETLAJĄCY UŻYTKOWNIKÓW */}
-      {modalType && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-50 p-4 backdrop-blur-sm"
-          onClick={() => setModalType(null)}
-        >
-          <div
-            className="relative flex w-full max-w-[400px] flex-col rounded-[32px] bg-white p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              onClick={() => setModalType(null)}
-              className="absolute right-5 top-4 text-3xl font-bold leading-none"
-            >
-              &times;
-            </button>
-
-            <h2 className="mb-6 mt-2 text-center font-Outfit text-2xl font-bold">
-              {modalType === 'followers' ? 'Followers' : 'Following'}
-            </h2>
-
-            <div className="flex max-h-[400px] flex-col gap-4 overflow-y-auto pr-2">
-              {isModalLoading ? (
-                <p className="text-center font-Outfit font-medium">
-                  Loading...
-                </p>
-              ) : modalUsers.length === 0 ? (
-                <p className="text-center font-Outfit font-medium">
-                  {modalType === 'followers'
-                    ? 'No followers yet.'
-                    : "You aren't following anyone."}
-                </p>
-              ) : (
-                modalUsers.map((user, idx) => (
-                  <div
-                    key={idx}
-                    className="flex cursor-pointer items-center gap-4 rounded-xl p-2 transition-colors hover:bg-gray-100"
-                    onClick={() => {
-                      setModalType(null);
-                      navigate(`/user/${user.username}`);
-                    }}
-                  >
-                    <img
-                      src={user.photoURL || '/icons/defaultProfilePic.svg'}
-                      alt={user.username}
-                      className="h-12 w-12 rounded-full object-cover shadow-sm"
-                    />
-                    <span className="font-Outfit text-lg font-semibold">
-                      @{user.username}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <UserListModal
+        isOpen={!!modalType}
+        onClose={() => setModalType(null)}
+        type={modalType}
+        users={modalUsers}
+        isLoading={isModalLoading}
+      />
     </main>
   );
 }

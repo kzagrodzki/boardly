@@ -21,6 +21,9 @@ import PostGrid from '../components/postGrid';
 import useDeviceType from '../components/deviceType';
 import { useAuth } from '../context/AuthContext';
 
+import ShareButton from '../components/profilePage/shareButton';
+import UserListModal from '../components/profilePage/userListModal';
+
 function UserPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -33,22 +36,13 @@ function UserPage() {
   const [isFollowing, setIsFollowing] = useState(false);
   const [isFollowLoading, setIsFollowLoading] = useState(false);
 
-  const [isCopied, setIsCopied] = useState(false);
+  const [modalType, setModalType] = useState(null);
+  const [modalUsers, setModalUsers] = useState([]);
+  const [isModalLoading, setIsModalLoading] = useState(false);
 
   // FUNKCJA KOPIUJĄCA LINK
 
   const deviceType = useDeviceType();
-
-  const handleShareProfile = () => {
-    // Kopiuje obecny adres URL z przeglądarki do schowka
-    navigator.clipboard.writeText(window.location.href);
-    setIsCopied(true);
-
-    // Po 2 sekundach wracamy do oryginalnej ikonki
-    setTimeout(() => {
-      setIsCopied(false);
-    }, 2000);
-  };
 
   useEffect(() => {
     if (currentUser && currentUser.displayName === id) {
@@ -164,6 +158,42 @@ function UserPage() {
     }
   };
 
+  const handleOpenModal = async (type) => {
+    if (!userData) return;
+    setModalType(type);
+    setIsModalLoading(true);
+    setModalUsers([]);
+
+    try {
+      const usersRef = collection(db, 'users');
+      let q;
+
+      if (type === 'followers') {
+        q = query(
+          usersRef,
+          where('following', 'array-contains', userData.uid), // Szukamy kogoś kto obserwuje TEGO użytkownika
+        );
+      } else if (type === 'following') {
+        const followingList = userData.following || [];
+        if (followingList.length > 0) {
+          const safeList = followingList.slice(0, 30);
+          q = query(usersRef, where('uid', 'in', safeList));
+        } else {
+          setIsModalLoading(false);
+          return;
+        }
+      }
+
+      const snap = await getDocs(q);
+      const fetchedUsers = snap.docs.map((doc) => doc.data());
+      setModalUsers(fetchedUsers);
+    } catch (error) {
+      console.error('Błąd podczas pobierania listy użytkowników:', error);
+    } finally {
+      setIsModalLoading(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center font-Outfit text-2xl font-bold">
@@ -194,15 +224,21 @@ function UserPage() {
         {/* Nazwa i statystyki */}
         <div className="mt-4 flex flex-col items-center">
           <h1 className="text-4xl font-bold lg:text-5xl">
-            {userData.username || 'user'}
+            {userData.username}
           </h1>
 
           <div className="mt-4 flex flex-row items-center gap-x-4 text-lg font-medium">
-            <span className="transition-colors hover:text-black hover:underline">
+            <span
+              className="cursor-pointer transition-colors hover:text-black hover:underline"
+              onClick={() => handleOpenModal('followers')}
+            >
               <strong>{userData.followersCount || 0}</strong> followers
             </span>
             <span className="text-gray-300">•</span>
-            <span className="transition-colors hover:text-black hover:underline">
+            <span
+              className="cursor-pointer transition-colors hover:text-black hover:underline"
+              onClick={() => handleOpenModal('following')}
+            >
               <strong>{userData.following?.length || 0}</strong> following
             </span>
           </div>
@@ -212,45 +248,7 @@ function UserPage() {
         {/* Przyciski Akcji */}
         <div className="mt-6 flex items-center justify-center gap-3">
           {/* AKTYWNY Przycisk Udostępniania */}
-          <button
-            onClick={handleShareProfile}
-            title="Copy profile link"
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f1f1f1] transition-colors hover:bg-[#e2e2e2]"
-          >
-            {isCopied ? (
-              // Ikona sukcesu (Zielony ptaszek)
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={2.5}
-                stroke="currentColor"
-                className="h-6 w-6 text-green-600"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M4.5 12.75l6 6 9-13.5"
-                />
-              </svg>
-            ) : (
-              // Oryginalna ikona udostępniania
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={2}
-                stroke="currentColor"
-                className="h-6 w-6"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-                />
-              </svg>
-            )}
-          </button>
+          <ShareButton profileUrl={window.location.href} />
 
           {/* Główny przycisk Follow */}
           {/* ... tutaj reszta Twojego kodu ... */}
@@ -280,6 +278,13 @@ function UserPage() {
         items={items}
         deviceType={deviceType}
         emptyMessage="This user hasn't posted anything yet."
+      />
+      <UserListModal
+        isOpen={!!modalType}
+        onClose={() => setModalType(null)}
+        type={modalType}
+        users={modalUsers}
+        isLoading={isModalLoading}
       />
     </main>
   );
