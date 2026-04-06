@@ -143,11 +143,15 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
           Find new ideas to try
         </p>
 
-        {error && (
-          <div className="mb-4 w-full rounded-xl bg-red-100 p-3 text-center text-sm font-semibold text-red-600">
+        <div
+          className={`w-full overflow-hidden transition-all duration-300 ease-in-out ${
+            error ? 'mb-4 max-h-24 opacity-100' : 'mb-0 max-h-0 opacity-0'
+          }`}
+        >
+          <div className="rounded-xl bg-red-100 p-3 text-center text-sm font-semibold text-red-600">
             {error}
           </div>
-        )}
+        </div>
 
         <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3">
           {mode === 'signup' && (
@@ -158,8 +162,20 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
               <input
                 type="text"
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val.length > 14) {
+                    setError('Username can be up to 14 characters long.');
+                  } else {
+                    setUsername(val);
+                    // Czyścimy błąd o limicie, jeśli użytkownik coś usunie
+                    if (error === 'Username can be up to 14 characters long.') {
+                      setError('');
+                    }
+                  }
+                }}
                 placeholder="Username"
+                // USUNIĘTO: maxLength={14}
                 className="w-full rounded-[16px] border-2 border-[#E1E1E1] px-4 py-3 font-Outfit text-lg outline-none transition-colors focus:border-[#620a85]"
                 required={mode === 'signup'}
               />

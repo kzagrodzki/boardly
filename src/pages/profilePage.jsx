@@ -334,38 +334,37 @@ function ProfilePage() {
 
         {/* Dane Użytkownika / Edycja */}
         <div className="mt-4 flex flex-col items-center">
+          {/* 1. SAM INPUT LUB NAGŁÓWEK */}
           {isEditing ? (
-            <div className="flex flex-col items-center">
-              <input
-                type="text"
-                value={newUsername}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  // Jeśli użytkownik wpisze 15. znak, ignorujemy go i wywalamy błąd
-                  if (val.length > 14) {
-                    setError('Maximum 14 characters allowed.');
-                  } else {
-                    // W przeciwnym razie aktualizujemy tekst i czyścimy ewentualne błędy
-                    setNewUsername(val);
-                    setError('');
-                  }
-                }}
-                // placeholder="Username"
-                className="text-center text-4xl font-bold text-gray-600 outline-none lg:text-5xl lg:leading-tight"
-              />
-              <span
-                className={`font-Outfit text-[13px] font-medium text-[#ff0000] md:text-base lg:text-base ${error ? 'visible' : 'invisible'}`}
-              >
-                {error || '\u00A0'}
-              </span>
-            </div>
+            <input
+              type="text"
+              value={newUsername}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (val.length > 14) {
+                  setError('Maximum 14 characters allowed.');
+                } else {
+                  setNewUsername(val);
+                  setError('');
+                }
+              }}
+              className="m-0 border-none bg-transparent p-0 text-center text-4xl font-bold leading-tight text-gray-600 outline-none focus:ring-0 lg:text-5xl lg:leading-tight"
+            />
           ) : (
-            <h1 className="text-4xl font-bold lg:text-5xl lg:leading-tight">
+            <h1 className="text-4xl font-bold leading-tight lg:text-5xl lg:leading-tight">
               {currentUser.displayName}
             </h1>
           )}
 
-          <div className="mt-4 flex flex-row items-center gap-x-4 text-lg font-medium">
+          <span
+            className={`block font-Outfit text-[13px] font-medium text-[#ff0000] md:text-base lg:text-base ${
+              isEditing && error ? 'visible' : 'invisible'
+            }`}
+          >
+            {error || '\u00A0'}
+          </span>
+
+          <div className="mt-1 flex flex-row items-center gap-x-4 text-lg font-medium">
             <span
               className="cursor-pointer transition-colors hover:text-black hover:underline"
               onClick={() => handleOpenModal('followers')}
