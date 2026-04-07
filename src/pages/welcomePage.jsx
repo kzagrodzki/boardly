@@ -390,10 +390,14 @@ function WelcomePage() {
         </section>
 
         {/* SEKCJA 4 & FOOTER */}
-        <div className="snap-section flex min-h-screen flex-col">
+        <div className="snap-section relative flex min-h-screen flex-col overflow-hidden bg-[#fafafa]">
+          {/* Subtelne rozmyte tła (blobs) dla nowoczesnego efektu */}
+          <div className="absolute -left-32 bottom-20 h-96 w-96 rounded-full bg-[#e60023]/5 blur-3xl lg:h-[500px] lg:w-[500px]"></div>
+          <div className="absolute -right-32 top-20 h-96 w-96 rounded-full bg-[#620a85]/10 blur-3xl lg:h-[500px] lg:w-[500px]"></div>
+
           <section className="flex flex-grow flex-col justify-center bg-white px-6 text-center">
             <div className="mx-auto items-center">
-              <p className="mb-12 text-base font-light text-gray-500 md:text-xl">
+              <p className="mb-12 text-base font-light text-gray-500 md:text-xl lg:text-3xl">
                 <a
                   className="font-bold text-[#620a85]"
                   href="https://github.com/kzagrodzki/boardly"
@@ -491,9 +495,9 @@ function WelcomePage() {
 
       return (
         <div
-          className={`absolute bottom-[-2vh] left-0 right-0 z-10 flex h-[65vh] w-full gap-[1px] px-[1px] ${isChanging ? 'animate-fadeDown' : 'animate-fadeUp'}`}
+          className={`absolute bottom-[-2vh] left-0 right-0 z-10 flex h-[65vh] w-full gap-1 px-1 ${isChanging ? 'animate-fadeDown' : 'animate-fadeUp'}`}
         >
-          <div className="flex flex-1 flex-col gap-[1px]">
+          <div className="flex flex-1 flex-col gap-1">
             {col1.map((src, idx) => (
               <img
                 key={idx}
@@ -504,7 +508,7 @@ function WelcomePage() {
             ))}
           </div>
 
-          <div className="mt-12 flex flex-1 flex-col gap-[1px]">
+          <div className="mt-12 flex flex-1 flex-col gap-1">
             {col2.map((src, idx) => (
               <img
                 key={idx}
@@ -515,7 +519,7 @@ function WelcomePage() {
             ))}
           </div>
 
-          <div className="flex flex-1 flex-col gap-[1px]">
+          <div className="flex flex-1 flex-col gap-1">
             {col3.map((src, idx) => (
               <img
                 key={idx}

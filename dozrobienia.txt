@@ -3,6 +3,11 @@ limit znakow tag
 zmiana button createPostPage
 zmiana WelcomePage(photosBackground, ostatnia sekcja)
 
+similar posts to lowerCase
+usuwanie postow
+
+lighthouse optymalizacja
+
 zmiana svg w profile i userPage
 
 sprawdzenie semantyki w całej aplikacji

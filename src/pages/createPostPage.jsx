@@ -28,6 +28,9 @@ function CreatePostPage() {
   const [title, setTitle] = useState('');
   const [tags, setTags] = useState([]);
 
+  const [tagInput, setTagInput] = useState('');
+  const [maxTagLenUsed, setMaxTagLenUsed] = useState(false);
+
   const [selectedFile, setSelectedFile] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -117,7 +120,8 @@ function CreatePostPage() {
     if (e.key === 'Enter') {
       e.preventDefault();
 
-      const value = e.target.value.trim();
+      // ZMIANA: pobieramy wartość z naszego nowego stanu
+      const value = tagInput.trim();
       if (!value) return;
 
       if (availableColors.length === 0) {
@@ -128,6 +132,7 @@ function CreatePostPage() {
       }
 
       setMaxTagsUsed(false);
+      setMaxTagLenUsed(false); // Resetujemy błąd limitu znaków po dodaniu tagu
 
       const randomIndex = Math.floor(Math.random() * availableColors.length);
       const color = availableColors[randomIndex];
@@ -137,13 +142,14 @@ function CreatePostPage() {
 
       setTags([...tags, { name: value, color }]);
 
-      e.target.value = '';
+      // ZMIANA: czyścimy stan inputa zamiast modyfikować e.target.value
+      setTagInput('');
     }
   };
 
   return (
-    <main className="relative flex w-full flex-col items-center pb-20 md:pt-[5vh] lg:h-[calc(100vh-80px)] lg:pb-0">
-      <div className="flex flex-col items-center pt-6 md:gap-4 md:pt-0 lg:flex-row lg:items-start lg:justify-center lg:gap-10">
+    <main className="relative flex w-full flex-col items-center md:pt-[5vh] lg:h-[calc(100vh-80px)] lg:justify-center lg:pb-0 lg:pt-0">
+      <div className="flex flex-col items-center pt-6 md:gap-4 md:pt-0 lg:flex-row lg:gap-10">
         <div className="flex w-full flex-col items-center justify-center">
           <UploadBox
             title={title.toUpperCase()}
@@ -189,12 +195,27 @@ function CreatePostPage() {
                 type="text"
                 placeholder="Tags"
                 autoComplete="off"
+                value={tagInput}
                 hasError={tagsError}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val.length > 10) {
+                    setTagsError(true);
+                    setMaxTagLenUsed(true);
+                    setMaxTagsUsed(false); // Ukrywamy stary błąd, by pokazać ten o znakach
+                    setTimeout(() => setTagsError(false), 500);
+                  } else {
+                    setMaxTagLenUsed(false);
+                    setTagInput(val);
+                  }
+                }}
                 onKeyDown={handleAddTag}
               />
 
-              <LimitWarning isVisible={maxTagsUsed}>
-                Maximum number of tags (6) reached.
+              <LimitWarning isVisible={maxTagsUsed || maxTagLenUsed}>
+                {maxTagsUsed
+                  ? 'Maximum number of tags (6) reached.'
+                  : 'Maximum 10 characters per tag.'}
               </LimitWarning>
             </div>
           </div>
@@ -217,41 +238,56 @@ function CreatePostPage() {
           </div>
         </div>
       </div>
-      {/* <button
-        onClick={handleCreatePost}
-        disabled={isSubmitting}
-        className="mt-6 w-fit self-center rounded-[10px] bg-[#620a85] px-5 py-[10px] font-Outfit text-[20px] font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50 lg:absolute lg:bottom-4 lg:right-4 lg:block"
-      >
-        {isSubmitting ? 'Uploading...' : 'Create Post'}
-      </button> */}
-
       <button
         onClick={handleCreatePost}
         disabled={isSubmitting}
-        className="fixed bottom-[80px] right-4 z-[100] flex items-center justify-center gap-2 rounded-full bg-[#620a85] px-5 py-3 font-Outfit text-[16px] font-bold text-white shadow-lg transition-all duration-300 hover:scale-105 hover:bg-[#50086c] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 md:bottom-[88px] md:right-6 md:px-6 md:text-[18px] lg:absolute lg:bottom-4 lg:right-4 lg:rounded-[10px] lg:px-5 lg:py-[10px] lg:text-[20px] lg:shadow-none lg:hover:scale-100 lg:active:scale-100"
+        className="fixed bottom-[100px] right-6 z-[100] flex h-14 w-14 items-center justify-center rounded-full bg-[#620a85] text-white shadow-lg transition-all hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 lg:absolute lg:bottom-4 lg:right-4 lg:h-auto lg:w-fit lg:rounded-[10px] lg:px-5 lg:py-[10px] lg:shadow-none lg:hover:scale-100 lg:active:scale-100"
       >
-        {isSubmitting ? (
-          'Uploading...'
-        ) : (
-          <>
-            <span>Create Post</span>
-            {/* Mała, zgrabna ikonka plusa (widoczna tylko na telefonach/tabletach) */}
+        {/* WERSJA MOBILNA / TABLET: Tylko ikonka */}
+        <span className="flex lg:hidden">
+          {isSubmitting ? (
+            <svg
+              className="h-6 w-6 animate-spin text-white"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                strokeWidth="4"
+                className="opacity-25"
+              />
+              <path
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                className="opacity-75"
+              />
+            </svg>
+          ) : (
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
-              strokeWidth={3}
+              strokeWidth={2.5}
               stroke="currentColor"
-              className="h-4 w-4 lg:hidden"
+              className="h-7 w-7"
             >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                d="M12 4.5v15m7.5-7.5h-15"
+                d="M4.5 12.75l6 6 9-13.5"
               />
             </svg>
-          </>
-        )}
+          )}
+        </span>
+
+        {/* WERSJA DESKTOP: Tylko Twój oryginalny tekst */}
+        <span className="hidden font-Outfit text-xl font-bold lg:block">
+          {isSubmitting ? 'Uploading...' : 'Create Post'}
+        </span>
       </button>
     </main>
   );
