@@ -22,7 +22,7 @@ import BoardlyLogo from './components/boardlyLogo';
 const Layout = () => {
   return (
     <>
-      {/* <Navbar /> */}
+      <Navbar />
       {/* <BoardlyLogo /> */}
       <div className="content-container pb-20 lg:pb-4 lg:pt-16">
         <Outlet />

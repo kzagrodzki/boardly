@@ -246,13 +246,21 @@ function PostPage() {
   }
 
   return (
-    <main className="w-full bg-green-500">
-      <div className="flex flex-col items-center justify-between bg-yellow-50 lg:pt-20">
-        <div className="flex flex-col bg-fuchsia-500 lg:mx-0 lg:flex-row">
-          <div className="relative mx-auto mt-2 h-max w-auto max-w-[calc(100%-16px)] bg-red-600 lg:mx-0 lg:mt-0 lg:max-w-[50vw]">
+    <main className="w-full">
+      <div className="flex flex-col items-center justify-between lg:pt-20">
+        <div className="flex flex-col lg:mx-0 lg:flex-row">
+          <div
+            className="post-image-box relative mx-auto mt-2 flex-shrink-0 overflow-hidden rounded-[20px] bg-[#DBDBDB50] lg:mx-0 lg:mt-0 lg:px-0"
+            style={{
+              // Przekazujemy dwie wartości dla naszej matematyki w CSS
+              '--original-ratio': post.imageRatio || 1,
+              '--inverse-ratio': 1 / (post.imageRatio || 1),
+            }}
+          >
             <img
               src={post.imageUrl}
-              className="h-auto max-h-[66vh] w-full rounded-[20px] bg-blue-500 object-cover"
+              // ZMIANA: absolute inset-0 sprawia, że obrazek wypełnia pudełko, ale go NIE ROZPYCHA
+              className="absolute inset-0 h-full w-full object-cover"
               alt={post.title}
             />
 
@@ -285,7 +293,7 @@ function PostPage() {
             )}
           </div>
 
-          <div className="flex w-min flex-col items-start font-Outfit lg:w-[min(30vw,370px)] lg:gap-y-4 lg:p-3 lg:pt-16">
+          <div className="flex w-min shrink-0 flex-col items-start font-Outfit lg:w-[min(30vw,370px)] lg:gap-y-4 lg:p-3 lg:pt-16">
             <div className="my-3 flex w-screen flex-row justify-between px-4 lg:my-0 lg:w-full lg:px-0">
               <div className="flex w-min flex-col gap-y-1 lg:gap-y-2">
                 <span className="text-nowrap text-[26px] font-bold leading-[80%] md:text-4xl lg:text-wrap lg:break-words lg:text-5xl">

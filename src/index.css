@@ -12,6 +12,21 @@ html {
   font-display: fallback;
 }
 
+/* Kuloodporna matematyka dla kontenera ze zdjęciem */
+.post-image-box {
+  /* MOBILE: Ramy to 100vw-16px szerokości i 75vh wysokości */
+  width: min(calc(100vw - 16px), calc(75vh * var(--inverse-ratio)));
+  height: min(75vh, calc(calc(100vw - 16px) * var(--original-ratio)));
+}
+
+@media (min-width: 1024px) {
+  .post-image-box {
+    /* DESKTOP: Ramy to 50vw szerokości i 66vh wysokości */
+    width: min(50vw, calc(66vh * var(--inverse-ratio)));
+    height: min(66vh, calc(50vw * var(--original-ratio)));
+  }
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
