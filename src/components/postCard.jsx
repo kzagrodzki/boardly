@@ -12,6 +12,23 @@ function PostCard({ id, title, image, deviceType, imageRatio }) {
 
   const navigate = useNavigate();
 
+  const getThumbnailUrl = (originalUrl) => {
+    if (!originalUrl) return '';
+
+    // 1. Dodajemy sufiks z wymiarami (_350x9999) do nazwy pliku
+    let url = originalUrl.replace(/(\.[\w\d]+)(\?.*)?$/i, '_350x9999$1$2');
+
+    // 2. Wstrzykujemy nowy folder do ścieżki
+    // Zamieniamy 'posts/' (posts%2F) na 'posts/thumbnails/' (posts%2Fthumbnails%2F)
+    url = url.replace('posts%2F', 'posts%2Fthumbnails%2F');
+
+    // return originalUrl; // ZAMIENIAMY NA ORYGINALNY URL, BO I TAK UŻYWAMY TYLKO DO FONTU, A NIE DO OBRAZU
+    return url;
+  };
+
+  // Od razu przygotowujemy zoptymalizowany link
+  const thumbnailUrl = getThumbnailUrl(image);
+
   const calculatedHeight = baseWidth * imageRatio;
 
   // ZMIANA 3: Klucz w pamięci podręcznej używa teraz wprost `imageRatio` przekazanego z bazy.
@@ -51,6 +68,9 @@ function PostCard({ id, title, image, deviceType, imageRatio }) {
     return () => observer.disconnect();
   }, []);
 
+  // console.log(image);
+  // console.log(thumbnailUrl);
+
   const isDesktop = deviceType === 'desktop';
 
   return (
@@ -72,7 +92,7 @@ function PostCard({ id, title, image, deviceType, imageRatio }) {
         style={{
           fontSize: fontSize,
           lineHeight: '75%',
-          backgroundImage: `url(${image})`,
+          backgroundImage: `url(${thumbnailUrl})`,
           width: `${baseWidth}px`,
           height: baseHeight,
           transform: `scale(${scale || 1})`,

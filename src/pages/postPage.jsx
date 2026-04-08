@@ -1,7 +1,8 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
-import { db } from '../firebase';
+import { db, storage } from '../firebase';
+import { ref, deleteObject } from 'firebase/storage';
 import {
   doc,
   getDoc,
@@ -15,30 +16,33 @@ import {
   arrayUnion,
   arrayRemove,
   setDoc,
-  deleteDoc,
+  deleteDoc, // <-- Wykorzystamy to do usuwania posta
   serverTimestamp,
 } from 'firebase/firestore';
 
 import PostGrid from '../components/postGrid';
-
 import useDeviceType from '../components/deviceType';
 import { useAuth } from '../context/AuthContext';
+
+import DeletePostModal from '../components/deletePostModal'; // Upewnij się, że ścieżka jest poprawna
 
 function PostPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  // Pobieramy zalogowanego użytkownika
   const { currentUser } = useAuth();
 
   const [post, setPost] = useState(null);
   const [similarPosts, setSimilarPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // --- NOWE STANY DO OBSŁUGI LAJKÓW ---
   const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [isLikeLoading, setIsLikeLoading] = useState(false);
+
+  // --- NOWE: Stan do obsługi ładowania podczas usuwania ---
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const deviceType = useDeviceType();
 
@@ -52,10 +56,11 @@ function PostPage() {
   ];
   const [availableColors, setAvailableColors] = useState(tagColor);
 
-  useEffect(() => {
+useEffect(() => {
     const fetchPostData = async () => {
       setIsLoading(true);
       try {
+        // --- ETAP 1: POBIERANIE GŁÓWNEGO POSTA ---
         const docRef = doc(db, 'posts', id);
         const docSnap = await getDoc(docRef);
 
@@ -67,33 +72,30 @@ function PostPage() {
 
         const mainPostData = docSnap.data();
 
-        // ODCZYT LAJKÓW Z BAZY
         const postLikes = mainPostData.likes || [];
         setLikeCount(postLikes.length);
 
-        // Sprawdzamy czy my (zalogowany user) już lajkowaliśmy ten post
         if (currentUser) {
           setIsLiked(postLikes.includes(currentUser.uid));
         }
 
-        // --- PODEJŚCIE NoSQL: DENORMALIZACJA ---
-        // Pobieramy dane autora bezpośrednio z dokumentu posta.
-        // Brak dodatkowych zapytań do kolekcji 'users'!
         const authorData = {
           username: mainPostData.authorName || 'user',
           photoURL: mainPostData.authorPhoto || '/icons/defaultProfilePic.svg',
+          authorId: mainPostData.authorId,
         };
 
         setPost({ id: docSnap.id, ...mainPostData, authorData });
 
-        // --- POBIERANIE PODOBNYCH POSTÓW (bez zmian) ---
-        const mainTags = mainPostData.tags || [];
+        // --- ETAP 2: POBIERANIE PODOBNYCH POSTÓW (po searchKeywords) ---
+        const mainKeywords = mainPostData.searchKeywords || [];
 
-        if (mainTags.length > 0) {
-          const tagsToSearch = mainTags.slice(0, 10);
+        if (mainKeywords.length > 0) {
+          const keywordsToSearch = mainKeywords.slice(0, 10);
+          
           const q = query(
             collection(db, 'posts'),
-            where('tags', 'array-contains-any', tagsToSearch),
+            where('searchKeywords', 'array-contains-any', keywordsToSearch),
             limit(20),
           );
 
@@ -103,18 +105,19 @@ function PostPage() {
             id: doc.id,
             title: doc.data().title,
             image: doc.data().imageUrl,
-            tags: doc.data().tags || [],
+            tags: doc.data().tags || [], 
+            searchKeywords: doc.data().searchKeywords || [], 
             imageRatio: doc.data().imageRatio,
           }));
 
           fetchedPosts = fetchedPosts.filter((p) => p.id !== id);
 
           fetchedPosts.sort((a, b) => {
-            const aOverlap = a.tags.filter((tag) =>
-              mainTags.includes(tag),
+            const aOverlap = a.searchKeywords.filter((kw) =>
+              mainKeywords.includes(kw),
             ).length;
-            const bOverlap = b.tags.filter((tag) =>
-              mainTags.includes(tag),
+            const bOverlap = b.searchKeywords.filter((kw) =>
+              mainKeywords.includes(kw),
             ).length;
             return bOverlap - aOverlap;
           });
@@ -145,7 +148,6 @@ function PostPage() {
     fetchPostData();
   }, [id, currentUser]);
 
-  // ZAAWANSOWANA LOGIKA PRZYCISKU LAJKOWANIA
   const ToggleLike = async () => {
     if (!currentUser) {
       alert('Please log in to like this post.');
@@ -166,7 +168,6 @@ function PostPage() {
       );
 
       if (isLiked) {
-        // ODLAJKOWANIE
         await updateDoc(postRef, {
           likes: arrayRemove(currentUser.uid),
         });
@@ -175,7 +176,6 @@ function PostPage() {
         setIsLiked(false);
         setLikeCount((prev) => Math.max(0, prev - 1));
       } else {
-        // LAJKOWANIE
         await updateDoc(postRef, {
           likes: arrayUnion(currentUser.uid),
         });
@@ -191,6 +191,41 @@ function PostPage() {
       console.error('Błąd podczas lajkowania posta:', error);
     } finally {
       setIsLikeLoading(false);
+    }
+  };
+
+  // --- NOWE: Funkcja usuwająca post ---
+  // --- ZAKTUALIZOWANA: Funkcja usuwająca post ---
+  const handleDeletePost = async () => {
+    // window.confirm już tu nie ma, bo modal zarządza potwierdzeniem
+
+    setIsDeleting(true);
+    try {
+      // 1. Usuwamy zdjęcie z Storage
+      if (post.imageUrl) {
+        try {
+          const imageRef = ref(storage, post.imageUrl);
+          await deleteObject(imageRef);
+        } catch (storageError) {
+          console.error(
+            'Błąd Storage (ignorujemy, jeśli pliku nie ma):',
+            storageError,
+          );
+        }
+      }
+
+      // 2. Usuwamy dokument z bazy
+      await deleteDoc(doc(db, 'posts', post.id));
+
+      // Zamykamy modal przed wyjściem (opcjonalne, bo i tak robimy navigate)
+      setShowDeleteModal(false);
+      navigate('/');
+    } catch (error) {
+      console.error('Błąd podczas usuwania posta:', error);
+      alert('Wystąpił błąd. Nie udało się usunąć posta.');
+      setIsDeleting(false);
+      // Jeśli wystąpił błąd, zamykamy modal, żeby użytkownik mógł spróbować znowu
+      setShowDeleteModal(false);
     }
   };
 
@@ -214,11 +249,41 @@ function PostPage() {
     <main className="w-full">
       <div className="flex flex-col items-center justify-between lg:pt-20">
         <div className="flex flex-col lg:mx-0 lg:flex-row">
-          <img
-            src={post.imageUrl}
-            className="lg:max-[700px] mx-auto mt-2 h-auto max-h-[66vh] w-auto max-w-[calc(100%-16px)] rounded-[20px] lg:mx-0 lg:mt-0 lg:max-w-[50vw]"
-            alt={post.title}
-          />
+          <div className="relative mx-auto mt-2 h-max w-auto max-w-[calc(100%-16px)] lg:mx-0 lg:mt-0 lg:max-w-[50vw]">
+            <img
+              src={post.imageUrl}
+              className="h-auto max-h-[66vh] w-full rounded-[20px] object-cover"
+              alt={post.title}
+            />
+
+            {/* PŁYWAJĄCY PRZYCISK USUWANIA NA ZDJĘCIU */}
+            {currentUser && currentUser.uid === post.authorData.authorId && (
+              <button
+                onClick={() => setShowDeleteModal(true)}
+                disabled={isDeleting}
+                className="absolute right-4 top-4 rounded-full bg-black/40 p-2.5 backdrop-blur-md transition-all hover:bg-red-500/90 disabled:opacity-50"
+                title="Usuń post"
+              >
+                {isDeleting ? (
+                  <span className="text-xs text-white">Trwa...</span>
+                ) : (
+                  <svg
+                    className="h-5 w-5 text-white"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                    />
+                  </svg>
+                )}
+              </button>
+            )}
+          </div>
 
           <div className="flex w-min flex-col items-start font-Outfit lg:w-[min(30vw,370px)] lg:gap-y-4 lg:p-3 lg:pt-16">
             <div className="my-3 flex w-screen flex-row justify-between px-4 lg:my-0 lg:w-full lg:px-0">
@@ -262,7 +327,6 @@ function PostPage() {
                     tagName={tag}
                     color={availableColors[index % availableColors.length]}
                     i={index}
-                    // --- ZMIANA: PRZEKAZUJEMY FUNKCJĘ KLIKNIĘCIA DO TAGU ---
                     onClick={() =>
                       navigate(`/home?search=${encodeURIComponent(tag)}`)
                     }
@@ -289,11 +353,18 @@ function PostPage() {
           />
         </div>
       )}
+
+      <DeletePostModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleDeletePost}
+        isDeleting={isDeleting}
+        postTitle={post.title}
+      />
     </main>
   );
 }
 
-// --- ZMIANA: DODANO WŁAŚCIWOŚĆ onClick DO KOMPONENTU Tag ---
 function Tag({ tagName, color, i, onClick }) {
   return (
     <span

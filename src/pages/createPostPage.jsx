@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { db, storage, auth } from '../firebase';
@@ -34,8 +34,26 @@ function CreatePostPage() {
   const [selectedFile, setSelectedFile] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // ZMIANA: Inicjujemy nawigację
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const event = new CustomEvent('post-submitting-state', {
+      detail: isSubmitting,
+    });
+    window.dispatchEvent(event);
+  }, [isSubmitting]);
+
+  useEffect(() => {
+    const triggerSubmit = () => {
+      // Gdy usłyszymy sygnał z Navbara, odpalamy naszą funkcję wysyłania!
+      handleCreatePost();
+    };
+
+    window.addEventListener('request-post-submit', triggerSubmit);
+
+    return () =>
+      window.removeEventListener('request-post-submit', triggerSubmit);
+  });
 
   // ZAKTUALIZOWANA FUNKCJA WYSYŁAJĄCA
   const handleCreatePost = async () => {
@@ -148,7 +166,14 @@ function CreatePostPage() {
   };
 
   return (
-    <main className="relative flex w-full flex-col items-center md:pt-[5vh] lg:h-[calc(100vh-80px)] lg:justify-center lg:pb-0 lg:pt-0">
+    <form
+      id="create-post-page"
+      onSubmit={(e) => {
+        e.preventDefault();
+        handleCreatePost();
+      }}
+      className="relative flex w-full flex-col items-center md:pt-[5vh] lg:h-[calc(100vh-80px)] lg:justify-center lg:pb-0 lg:pt-0"
+    >
       <div className="flex flex-col items-center pt-6 md:gap-4 md:pt-0 lg:flex-row lg:gap-10">
         <div className="flex w-full flex-col items-center justify-center">
           <UploadBox
@@ -239,57 +264,13 @@ function CreatePostPage() {
         </div>
       </div>
       <button
-        onClick={handleCreatePost}
+        type="submit"
         disabled={isSubmitting}
-        className="fixed bottom-[100px] right-6 z-[100] flex h-14 w-14 items-center justify-center rounded-full bg-[#620a85] text-white shadow-lg transition-all hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 lg:absolute lg:bottom-4 lg:right-4 lg:h-auto lg:w-fit lg:rounded-[10px] lg:px-5 lg:py-[10px] lg:shadow-none lg:hover:scale-100 lg:active:scale-100"
+        className="hidden disabled:cursor-not-allowed disabled:opacity-50 lg:absolute lg:bottom-4 lg:right-4 lg:block lg:w-fit lg:rounded-[10px] lg:bg-[#620a85] lg:px-5 lg:py-[10px] lg:font-Outfit lg:text-[20px] lg:font-bold lg:text-white lg:hover:bg-[#50086c]"
       >
-        {/* WERSJA MOBILNA / TABLET: Tylko ikonka */}
-        <span className="flex lg:hidden">
-          {isSubmitting ? (
-            <svg
-              className="h-6 w-6 animate-spin text-white"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <circle
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-                className="opacity-25"
-              />
-              <path
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                className="opacity-75"
-              />
-            </svg>
-          ) : (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2.5}
-              stroke="currentColor"
-              className="h-7 w-7"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M4.5 12.75l6 6 9-13.5"
-              />
-            </svg>
-          )}
-        </span>
-
-        {/* WERSJA DESKTOP: Tylko Twój oryginalny tekst */}
-        <span className="hidden font-Outfit text-xl font-bold lg:block">
-          {isSubmitting ? 'Uploading...' : 'Create Post'}
-        </span>
+        {isSubmitting ? 'Uploading...' : 'Create Post'}
       </button>
-    </main>
+    </form>
   );
 }
 

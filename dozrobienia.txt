@@ -1,10 +1,6 @@
-zmiana czcionki profilePage na mobile?
-limit znakow tag
-zmiana button createPostPage
-zmiana WelcomePage(photosBackground, ostatnia sekcja)
+authmodal na mobile
 
-similar posts to lowerCase
-usuwanie postow
+crop mobile
 
 lighthouse optymalizacja
 
