@@ -56,7 +56,7 @@ function PostPage() {
   ];
   const [availableColors, setAvailableColors] = useState(tagColor);
 
-useEffect(() => {
+  useEffect(() => {
     const fetchPostData = async () => {
       setIsLoading(true);
       try {
@@ -92,7 +92,7 @@ useEffect(() => {
 
         if (mainKeywords.length > 0) {
           const keywordsToSearch = mainKeywords.slice(0, 10);
-          
+
           const q = query(
             collection(db, 'posts'),
             where('searchKeywords', 'array-contains-any', keywordsToSearch),
@@ -105,8 +105,8 @@ useEffect(() => {
             id: doc.id,
             title: doc.data().title,
             image: doc.data().imageUrl,
-            tags: doc.data().tags || [], 
-            searchKeywords: doc.data().searchKeywords || [], 
+            tags: doc.data().tags || [],
+            searchKeywords: doc.data().searchKeywords || [],
             imageRatio: doc.data().imageRatio,
           }));
 
@@ -262,7 +262,7 @@ useEffect(() => {
                 onClick={() => setShowDeleteModal(true)}
                 disabled={isDeleting}
                 className="absolute right-4 top-4 rounded-full bg-black/40 p-2.5 backdrop-blur-md transition-all hover:bg-red-500/90 disabled:opacity-50"
-                title="Usuń post"
+                title="Delete Post"
               >
                 {isDeleting ? (
                   <span className="text-xs text-white">Trwa...</span>
