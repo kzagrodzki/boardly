@@ -246,13 +246,13 @@ function PostPage() {
   }
 
   return (
-    <main className="w-full">
-      <div className="flex flex-col items-center justify-between lg:pt-20">
-        <div className="flex flex-col lg:mx-0 lg:flex-row">
-          <div className="relative mx-auto mt-2 h-max w-auto max-w-[calc(100%-16px)] lg:mx-0 lg:mt-0 lg:max-w-[50vw]">
+    <main className="w-full bg-green-500">
+      <div className="flex flex-col items-center justify-between bg-yellow-50 lg:pt-20">
+        <div className="flex flex-col bg-fuchsia-500 lg:mx-0 lg:flex-row">
+          <div className="relative mx-auto mt-2 h-max w-auto max-w-[calc(100%-16px)] bg-red-600 lg:mx-0 lg:mt-0 lg:max-w-[50vw]">
             <img
               src={post.imageUrl}
-              className="h-auto max-h-[66vh] w-full rounded-[20px] object-cover"
+              className="h-auto max-h-[66vh] w-full rounded-[20px] bg-blue-500 object-cover"
               alt={post.title}
             />
 
