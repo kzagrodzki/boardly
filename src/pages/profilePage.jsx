@@ -62,12 +62,12 @@ async function getCroppedImg(imageSrc, pixelCrop) {
   return new Promise((resolve, reject) => {
     canvas.toBlob((file) => {
       if (file) {
-        file.name = 'cropped_avatar.jpeg';
+        file.name = 'cropped_avatar.webp';
         resolve({ file, url: URL.createObjectURL(file) });
       } else {
         reject(new Error('Canvas is empty'));
       }
-    }, 'image/jpeg');
+    }, 'image/webp');
   });
 }
 
@@ -247,7 +247,13 @@ function ProfilePage() {
           `avatars/${currentUser.uid}_${Date.now()}`,
         );
         await uploadBytes(fileRef, selectedFile);
-        updatedPhotoURL = await getDownloadURL(fileRef);
+        const uploadedOriginalUrl = await getDownloadURL(fileRef);
+        updatedPhotoURL = uploadedOriginalUrl.replace(
+          /(\.[a-zA-Z0-9]+)?(\?.*)$/,
+          (match, ext, query) => {
+            return '_150x150' + (query || '');
+          },
+        );
       }
 
       await updateProfile(currentUser, {

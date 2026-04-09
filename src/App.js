@@ -10,6 +10,8 @@ import {
   where,
   doc,
   getDoc,
+  limit,
+  startAfter,
 } from 'firebase/firestore';
 
 import SkeletonGrid from './components/skeletonGrid';

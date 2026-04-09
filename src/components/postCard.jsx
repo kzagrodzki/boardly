@@ -10,6 +10,9 @@ function PostCard({ id, title, image, deviceType, imageRatio }) {
   const cardRef = useRef(null);
   const [scale, setScale] = useState(null);
 
+  // NOWE: Stan do lazy loadingu
+  const [isVisible, setIsVisible] = useState(false);
+
   const navigate = useNavigate();
 
   const getThumbnailUrl = (originalUrl) => {
@@ -22,7 +25,6 @@ function PostCard({ id, title, image, deviceType, imageRatio }) {
     // Zamieniamy 'posts/' (posts%2F) na 'posts/thumbnails/' (posts%2Fthumbnails%2F)
     url = url.replace('posts%2F', 'posts%2Fthumbnails%2F');
 
-    // return originalUrl; // ZAMIENIAMY NA ORYGINALNY URL, BO I TAK UŻYWAMY TYLKO DO FONTU, A NIE DO OBRAZU
     return url;
   };
 
@@ -59,17 +61,36 @@ function PostCard({ id, title, image, deviceType, imageRatio }) {
 
   useEffect(() => {
     if (!cardRef.current) return;
-    const observer = new ResizeObserver((entries) => {
+
+    // 1. ResizeObserver (zostaje bez zmian)
+    const resizeObserver = new ResizeObserver((entries) => {
       for (let entry of entries) {
         setScale(entry.contentRect.width / baseWidth);
       }
     });
-    observer.observe(cardRef.current);
-    return () => observer.disconnect();
-  }, []);
+    resizeObserver.observe(cardRef.current);
 
-  // console.log(image);
-  // console.log(thumbnailUrl);
+    // 2. NOWY IntersectionObserver do Lazy Loadingu
+    const intersectionObserver = new IntersectionObserver(
+      ([entry]) => {
+        // Jeśli kafelek pojawia się w polu widzenia (z marginesem 300px)
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          intersectionObserver.disconnect(); // Odpinamy, bo ładujemy obrazek tylko raz
+        }
+      },
+      {
+        rootMargin: '300px', // Zacznie ładować zdjęcie 300px ZANIM kafelek wjedzie na ekran
+      },
+    );
+    intersectionObserver.observe(cardRef.current);
+
+    // Sprzątanie
+    return () => {
+      resizeObserver.disconnect();
+      intersectionObserver.disconnect();
+    };
+  }, []);
 
   const isDesktop = deviceType === 'desktop';
 
@@ -92,7 +113,8 @@ function PostCard({ id, title, image, deviceType, imageRatio }) {
         style={{
           fontSize: fontSize,
           lineHeight: '75%',
-          backgroundImage: `url(${thumbnailUrl})`,
+          // ZMIANA TUTAJ: Renderujemy link tylko, jeśli kafelek jest (lub był) widoczny
+          backgroundImage: isVisible ? `url(${thumbnailUrl})` : 'none',
           width: `${baseWidth}px`,
           height: baseHeight,
           transform: `scale(${scale || 1})`,

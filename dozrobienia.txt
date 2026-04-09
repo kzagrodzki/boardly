@@ -1,13 +1,13 @@
 authmodal na mobile
 
-crop mobile
 
-lighthouse optymalizacja
 
 zmiana svg w profile i userPage
 
 sprawdzenie semantyki w całej aplikacji
+
 spradzenie czy useMemo ma sens
+lighthouse optymalizacja
 
 15000 GBP/month
 supreme box logo
