@@ -348,7 +348,7 @@ function ProfilePage() {
                   setError('');
                 }
               }}
-              className="m-0 border-none bg-transparent p-0 text-center text-4xl font-bold leading-tight text-gray-600 outline-none focus:ring-0 lg:text-5xl lg:leading-tight"
+              className="m-0 w-full border-none bg-transparent p-0 text-center text-4xl font-bold leading-tight text-gray-600 outline-none focus:ring-0 lg:text-5xl lg:leading-tight"
             />
           ) : (
             <h1 className="text-4xl font-bold leading-tight lg:text-5xl lg:leading-tight">
