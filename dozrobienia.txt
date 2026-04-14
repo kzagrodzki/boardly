@@ -1,9 +1,3 @@
-authmodal na mobile
-
-
-
-zmiana svg w profile i userPage
-
 sprawdzenie semantyki w całej aplikacji
 
 spradzenie czy useMemo ma sens

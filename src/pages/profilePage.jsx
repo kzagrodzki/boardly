@@ -10,6 +10,8 @@ import {
   where,
   doc,
   getDoc,
+  limit,
+  startAfter,
 } from 'firebase/firestore';
 import {
   ref,
@@ -25,6 +27,7 @@ import { useAuth } from '../context/AuthContext';
 import ShareButton from '../components/profilePage/shareButton';
 import UserListModal from '../components/profilePage/userListModal';
 import ImageCropModal from '../components/profilePage/imageCropModal';
+import InfiniteScrollTrigger from '../components/infiniteScrollTrigger';
 
 import { updateUserProfileInDB } from '../services/userUtils';
 
@@ -96,6 +99,12 @@ function ProfilePage() {
   const deviceType = useDeviceType();
   const fileInputRef = useRef(null);
 
+  const POSTS_LIMIT = deviceType === 'tablet' ? 10 : 8;
+
+  const [lastDoc, setLastDoc] = useState(null);
+  const [hasMore, setHasMore] = useState(true);
+  const [isFetchingMore, setIsFetchingMore] = useState(false);
+
   useEffect(() => {
     if (currentUser) {
       setNewUsername(currentUser.displayName || '');
@@ -104,6 +113,35 @@ function ProfilePage() {
       setIsLoading(false);
     }
   }, [currentUser]);
+
+  const loadMorePosts = async () => {
+    if (isFetchingMore || !hasMore || !lastDoc || !currentUser) return;
+    setIsFetchingMore(true);
+
+    try {
+      const qPosts = query(
+        collection(db, 'posts'),
+        where('authorId', '==', currentUser.uid),
+        orderBy('createdAt', 'desc'),
+        startAfter(lastDoc),
+        limit(POSTS_LIMIT),
+      );
+
+      const postsSnap = await getDocs(qPosts);
+      const newPosts = postsSnap.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+
+      setLastDoc(postsSnap.docs[postsSnap.docs.length - 1] || null);
+      setHasMore(postsSnap.docs.length === POSTS_LIMIT);
+      setItems((prev) => [...prev, ...newPosts]);
+    } catch (error) {
+      console.error('Błąd przy doładowywaniu:', error);
+    } finally {
+      setIsFetchingMore(false);
+    }
+  };
 
   const fetchUserDataAndPosts = async (uid) => {
     setIsLoading(true);
@@ -118,6 +156,7 @@ function ProfilePage() {
         collection(db, 'posts'),
         where('authorId', '==', uid),
         orderBy('createdAt', 'desc'),
+        limit(POSTS_LIMIT),
       );
       const postsSnap = await getDocs(qPosts);
 
@@ -131,6 +170,9 @@ function ProfilePage() {
           imageRatio: data.imageRatio,
         };
       });
+
+      setLastDoc(postsSnap.docs[postsSnap.docs.length - 1] || null);
+      setHasMore(postsSnap.docs.length === POSTS_LIMIT);
 
       setItems(postsData);
     } catch (error) {
@@ -362,13 +404,19 @@ function ProfilePage() {
             </h1>
           )}
 
-          <span
-            className={`block font-Outfit text-[13px] font-medium text-[#ff0000] md:text-base lg:text-base ${
-              isEditing && error ? 'visible' : 'invisible'
+          <div
+            className={`grid transition-all duration-300 ease-in-out ${
+              isEditing && error
+                ? 'grid-rows-[1fr] opacity-100'
+                : 'grid-rows-[0fr] opacity-0'
             }`}
           >
-            {error || '\u00A0'}
-          </span>
+            <div className="overflow-hidden">
+              <span className="block font-Outfit text-[13px] font-medium text-[#ff0000] md:text-base lg:text-base">
+                {error}
+              </span>
+            </div>
+          </div>
 
           <div className="mt-1 flex flex-row items-center gap-x-4 text-lg font-medium">
             <span
@@ -434,7 +482,12 @@ function ProfilePage() {
         deviceType={deviceType}
         emptyMessage="You haven't created any posts yet."
       />
-
+      <InfiniteScrollTrigger
+        hasMore={hasMore}
+        isLoading={isLoading}
+        isFetchingMore={isFetchingMore}
+        onLoadMore={loadMorePosts}
+      />
       <UserListModal
         isOpen={!!modalType}
         onClose={() => setModalType(null)}

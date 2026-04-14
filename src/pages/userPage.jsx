@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
 import { db } from '../firebase';
@@ -15,11 +15,13 @@ import {
   arrayUnion,
   arrayRemove,
   increment,
+  startAfter,
 } from 'firebase/firestore';
 
 import PostGrid from '../components/postGrid';
 import useDeviceType from '../components/deviceType';
 import { useAuth } from '../context/AuthContext';
+import InfiniteScrollTrigger from '../components/infiniteScrollTrigger';
 
 import ShareButton from '../components/profilePage/shareButton';
 import UserListModal from '../components/profilePage/userListModal';
@@ -40,9 +42,13 @@ function UserPage() {
   const [modalUsers, setModalUsers] = useState([]);
   const [isModalLoading, setIsModalLoading] = useState(false);
 
-  // FUNKCJA KOPIUJĄCA LINK
-
   const deviceType = useDeviceType();
+
+  const POSTS_LIMIT = deviceType === 'tablet' ? 10 : 8;
+
+  const [lastDoc, setLastDoc] = useState(null);
+  const [hasMore, setHasMore] = useState(true);
+  const [isFetchingMore, setIsFetchingMore] = useState(false);
 
   useEffect(() => {
     if (currentUser && currentUser.displayName === id) {
@@ -87,6 +93,7 @@ function UserPage() {
           collection(db, 'posts'),
           where('authorId', '==', userUid),
           orderBy('createdAt', 'desc'),
+          limit(POSTS_LIMIT),
         );
 
         const querySnapshot = await getDocs(qPosts);
@@ -102,6 +109,9 @@ function UserPage() {
           };
         });
 
+        setLastDoc(querySnapshot.docs[querySnapshot.docs.length - 1] || null);
+        setHasMore(querySnapshot.docs.length === POSTS_LIMIT);
+
         setItems(postsData);
       } catch (error) {
         console.error('Błąd przy pobieraniu danych: ', error);
@@ -114,6 +124,35 @@ function UserPage() {
       fetchUserAndPosts();
     }
   }, [id, currentUser]);
+
+  const loadMorePosts = async () => {
+    if (isFetchingMore || !hasMore || !lastDoc || !userData) return;
+    setIsFetchingMore(true);
+
+    try {
+      const qPosts = query(
+        collection(db, 'posts'),
+        where('authorId', '==', userData.uid), // <-- Tu używamy ID oglądanego usera
+        orderBy('createdAt', 'desc'),
+        startAfter(lastDoc),
+        limit(POSTS_LIMIT),
+      );
+
+      const querySnapshot = await getDocs(qPosts);
+      const newPosts = querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+
+      setLastDoc(querySnapshot.docs[querySnapshot.docs.length - 1] || null);
+      setHasMore(querySnapshot.docs.length === POSTS_LIMIT);
+      setItems((prev) => [...prev, ...newPosts]);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsFetchingMore(false);
+    }
+  };
 
   const handleFollowToggle = async () => {
     if (!currentUser || !userData) return;
@@ -285,6 +324,12 @@ function UserPage() {
         type={modalType}
         users={modalUsers}
         isLoading={isModalLoading}
+      />
+      <InfiniteScrollTrigger
+        hasMore={hasMore}
+        isLoading={isLoading}
+        isFetchingMore={isFetchingMore}
+        onLoadMore={loadMorePosts}
       />
     </main>
   );

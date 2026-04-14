@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import { db, auth } from './firebase';
@@ -14,7 +14,7 @@ import {
   startAfter,
 } from 'firebase/firestore';
 
-import SkeletonGrid from './components/skeletonGrid';
+import InfiniteScrollTrigger from './components/infiniteScrollTrigger';
 import PostGrid from './components/postGrid';
 import useDeviceType from './components/deviceType';
 
@@ -33,97 +33,129 @@ function App() {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   // Pobieramy słowo z linku, ucinamy spacje i zmieniamy na małe litery
+
   const searchKeyword = searchParams.get('search')?.toLowerCase().trim() || '';
 
-  useEffect(() => {
-    const fetchPosts = async () => {
-      setIsLoading(true);
-      try {
-        let q;
+  const POSTS_LIMIT = deviceType === 'tablet' ? 10 : 8;
+  const [isFetchingMore, setIsFetchingMore] = useState(false);
 
-        // --- 1. ZAPYTANIE WYSZUKUJĄCE (Przeszukuje całą bazę serwerowo!) ---
-        if (searchKeyword) {
-          q = query(
+  // Ukryte stany paginacji (nie powodują migania ekranu)
+  const paginationInfo = useRef({
+    foryou: { lastDoc: null, hasMore: true },
+    following: { lastDoc: null, hasMore: true },
+    search: { lastDoc: null, hasMore: true },
+  });
+  const currentSearchRef = useRef('');
+
+  const fetchPosts = async (isLoadMore = false) => {
+    const activeKey = searchKeyword ? 'search' : activeTab;
+    const pag = paginationInfo.current[activeKey];
+
+    if (isLoadMore && (!pag.hasMore || isFetchingMore)) return;
+
+    if (!isLoadMore) {
+      if (activeKey === 'search') {
+        if (searchKeyword !== currentSearchRef.current) {
+          currentSearchRef.current = searchKeyword;
+          paginationInfo.current.search = { lastDoc: null, hasMore: true };
+        } else if (searchResults !== null) {
+          setIsLoading(false);
+          return;
+        }
+      } else if (activeKey === 'foryou' && forYouPosts !== null) {
+        setIsLoading(false);
+        return;
+      } else if (activeKey === 'following' && followingPosts !== null) {
+        setIsLoading(false);
+        return;
+      }
+    }
+
+    if (isLoadMore) setIsFetchingMore(true);
+    else setIsLoading(true);
+
+    try {
+      let baseQuery;
+
+      if (activeKey === 'search') {
+        baseQuery = query(
+          collection(db, 'posts'),
+          where('searchKeywords', 'array-contains', searchKeyword),
+          orderBy('createdAt', 'desc'),
+        );
+      } else if (activeKey === 'foryou') {
+        baseQuery = query(
+          collection(db, 'posts'),
+          orderBy('createdAt', 'desc'),
+        );
+      } else if (activeKey === 'following') {
+        const user = auth?.currentUser;
+        if (!user) {
+          setFollowingPosts([]);
+          pag.hasMore = false;
+          setIsLoading(false);
+          return;
+        }
+        const userDocSnap = await getDoc(doc(db, 'users', user.uid));
+        const followedIds = userDocSnap.exists()
+          ? userDocSnap.data().following || []
+          : [];
+
+        if (followedIds.length > 0) {
+          baseQuery = query(
             collection(db, 'posts'),
-            where('searchKeywords', 'array-contains', searchKeyword),
+            where('authorId', 'in', followedIds.slice(0, 30)),
             orderBy('createdAt', 'desc'),
           );
-        }
-        // --- 2. ZAPYTANIE DLA ZAKŁADKI "FOR YOU" ---
-        else if (activeTab === 'foryou') {
-          if (forYouPosts !== null) {
-            setIsLoading(false);
-            return;
-          }
-          q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
-        }
-        // --- 3. ZAPYTANIE DLA ZAKŁADKI "FOLLOWING" ---
-        else {
-          if (followingPosts !== null) {
-            setIsLoading(false);
-            return;
-          }
-          const user = auth?.currentUser;
-
-          if (!user) {
-            setFollowingPosts([]);
-            setIsLoading(false);
-            return;
-          }
-
-          const userDocRef = doc(db, 'users', user.uid);
-          const userDocSnap = await getDoc(userDocRef);
-
-          let followedUsersIds = [];
-          if (userDocSnap.exists()) {
-            followedUsersIds = userDocSnap.data().following || [];
-          }
-
-          if (followedUsersIds.length > 0) {
-            const safeFollowedIds = followedUsersIds.slice(0, 30);
-            q = query(
-              collection(db, 'posts'),
-              where('authorId', 'in', safeFollowedIds),
-              orderBy('createdAt', 'desc'),
-            );
-          } else {
-            setFollowingPosts([]);
-            setIsLoading(false);
-            return;
-          }
-        }
-
-        // FAKTYCZNE POBRANIE DANYCH Z BAZY
-        const querySnapshot = await getDocs(q);
-
-        const postsData = querySnapshot.docs.map((doc) => {
-          const data = doc.data();
-          return {
-            id: doc.id,
-            title: data.title,
-            image: data.imageUrl,
-            tags: data.tags,
-            imageRatio: data.imageRatio,
-          };
-        });
-
-        // Zapisujemy do właściwego stanu
-        if (searchKeyword) {
-          setSearchResults(postsData);
-        } else if (activeTab === 'foryou') {
-          setForYouPosts(postsData);
         } else {
-          setFollowingPosts(postsData);
+          setFollowingPosts([]);
+          pag.hasMore = false;
+          setIsLoading(false);
+          return;
         }
-      } catch (error) {
-        console.error('Błąd przy pobieraniu postów: ', error);
-      } finally {
-        setIsLoading(false);
       }
-    };
 
-    fetchPosts();
-  }, [activeTab, searchKeyword, forYouPosts, followingPosts]);
+      let finalQuery =
+        isLoadMore && pag.lastDoc
+          ? query(baseQuery, startAfter(pag.lastDoc), limit(POSTS_LIMIT))
+          : query(baseQuery, limit(POSTS_LIMIT));
+
+      const querySnapshot = await getDocs(finalQuery);
+      const postsData = querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        title: doc.data().title,
+        image: doc.data().imageUrl,
+        tags: doc.data().tags,
+        imageRatio: doc.data().imageRatio,
+      }));
+
+      pag.lastDoc = querySnapshot.docs[querySnapshot.docs.length - 1] || null;
+      pag.hasMore = querySnapshot.docs.length === POSTS_LIMIT;
+
+      if (activeKey === 'search')
+        setSearchResults((prev) =>
+          isLoadMore ? [...(prev || []), ...postsData] : postsData,
+        );
+      else if (activeKey === 'foryou')
+        setForYouPosts((prev) =>
+          isLoadMore ? [...(prev || []), ...postsData] : postsData,
+        );
+      else
+        setFollowingPosts((prev) =>
+          isLoadMore ? [...(prev || []), ...postsData] : postsData,
+        );
+    } catch (error) {
+      console.error('Błąd przy pobieraniu postów: ', error);
+    } finally {
+      setIsLoading(false);
+      setIsFetchingMore(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPosts(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, searchKeyword]);
 
   // Wybieramy co wyświetlić (wyszukiwanie ma najwyższy priorytet)
   const currentItemsToDisplay = searchKeyword
@@ -133,6 +165,9 @@ function App() {
       : followingPosts;
 
   const itemsToMap = currentItemsToDisplay || [];
+
+  const activeKey = searchKeyword ? 'search' : activeTab;
+  const currentHasMore = paginationInfo.current[activeKey]?.hasMore;
 
   return (
     <main className="flex h-full w-full flex-col items-center justify-center">
@@ -201,6 +236,13 @@ function App() {
           }
         />
       )}
+      {/* OTO TWÓJ NOWY KOMPONENT DO INFINITY SCOLLA */}
+      <InfiniteScrollTrigger
+        hasMore={currentHasMore}
+        isLoading={isLoading}
+        isFetchingMore={isFetchingMore}
+        onLoadMore={() => fetchPosts(true)}
+      />
     </main>
   );
 }

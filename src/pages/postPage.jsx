@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
 import { db, storage } from '../firebase';
@@ -16,15 +16,17 @@ import {
   arrayUnion,
   arrayRemove,
   setDoc,
-  deleteDoc, // <-- Wykorzystamy to do usuwania posta
+  deleteDoc,
   serverTimestamp,
+  startAfter, // <-- Dodane do paginacji
 } from 'firebase/firestore';
 
 import PostGrid from '../components/postGrid';
 import useDeviceType from '../components/deviceType';
 import { useAuth } from '../context/AuthContext';
 
-import DeletePostModal from '../components/deletePostModal'; // Upewnij się, że ścieżka jest poprawna
+import DeletePostModal from '../components/deletePostModal';
+import InfiniteScrollTrigger from '../components/infiniteScrollTrigger'; // <-- Nasz nowy komponent do paginacji
 
 function PostPage() {
   const { id } = useParams();
@@ -40,11 +42,19 @@ function PostPage() {
   const [likeCount, setLikeCount] = useState(0);
   const [isLikeLoading, setIsLikeLoading] = useState(false);
 
-  // --- NOWE: Stan do obsługi ładowania podczas usuwania ---
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
+  // --- DYNAMICZNY LIMIT ZALEŻNY OD URZĄDZENIA ---
   const deviceType = useDeviceType();
+  const POSTS_LIMIT =
+    deviceType === 'tablet' ? 9 : deviceType === 'desktop' ? 15 : 9;
+
+  // --- NOWE STANY DO PAGINACJI ---
+  const [lastDoc, setLastDoc] = useState(null);
+  const [hasMore, setHasMore] = useState(true);
+  const [isFetchingMore, setIsFetchingMore] = useState(false);
+  const [searchKeys, setSearchKeys] = useState([]);
 
   const tagColor = [
     '#691A25',
@@ -54,7 +64,7 @@ function PostPage() {
     '#FF5900',
     '#B8B8B8',
   ];
-  const [availableColors, setAvailableColors] = useState(tagColor);
+  const [availableColors] = useState(tagColor);
 
   useEffect(() => {
     const fetchPostData = async () => {
@@ -87,16 +97,17 @@ function PostPage() {
 
         setPost({ id: docSnap.id, ...mainPostData, authorData });
 
-        // --- ETAP 2: POBIERANIE PODOBNYCH POSTÓW (po searchKeywords) ---
+        // --- ETAP 2: POBIERANIE PODOBNYCH POSTÓW (bez lokalnego overlap) ---
         const mainKeywords = mainPostData.searchKeywords || [];
 
         if (mainKeywords.length > 0) {
           const keywordsToSearch = mainKeywords.slice(0, 10);
+          setSearchKeys(keywordsToSearch); // Zapisujemy by użyć w Infinite Scrollu
 
           const q = query(
             collection(db, 'posts'),
             where('searchKeywords', 'array-contains-any', keywordsToSearch),
-            limit(20),
+            limit(POSTS_LIMIT), // Użycie dynamicznego limitu
           );
 
           const querySnapshot = await getDocs(q);
@@ -112,30 +123,25 @@ function PostPage() {
 
           fetchedPosts = fetchedPosts.filter((p) => p.id !== id);
 
-          fetchedPosts.sort((a, b) => {
-            const aOverlap = a.searchKeywords.filter((kw) =>
-              mainKeywords.includes(kw),
-            ).length;
-            const bOverlap = b.searchKeywords.filter((kw) =>
-              mainKeywords.includes(kw),
-            ).length;
-            return bOverlap - aOverlap;
-          });
+          setLastDoc(querySnapshot.docs[querySnapshot.docs.length - 1] || null);
+          setHasMore(querySnapshot.docs.length === POSTS_LIMIT);
 
-          setSimilarPosts(fetchedPosts.slice(0, 10));
+          setSimilarPosts(fetchedPosts);
         } else {
+          // Fallback, gdy post nie ma tagów
           const fallbackQ = query(
             collection(db, 'posts'),
             orderBy('createdAt', 'desc'),
-            limit(10),
+            limit(POSTS_LIMIT), // Użycie dynamicznego limitu
           );
           const fallbackSnap = await getDocs(fallbackQ);
           const fallbackPosts = fallbackSnap.docs.map((doc) => ({
             id: doc.id,
-            title: doc.data().title,
-            image: doc.data().imageUrl,
-            imageRatio: doc.data().imageRatio,
+            ...doc.data(),
           }));
+
+          setLastDoc(fallbackSnap.docs[fallbackSnap.docs.length - 1] || null);
+          setHasMore(fallbackSnap.docs.length === POSTS_LIMIT);
           setSimilarPosts(fallbackPosts.filter((p) => p.id !== id));
         }
       } catch (error) {
@@ -146,7 +152,53 @@ function PostPage() {
     };
 
     fetchPostData();
-  }, [id, currentUser]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, currentUser]); // Omijamy POSTS_LIMIT w zależnościach, aby nie wywoływać re-fetchu przy resize okna
+
+  // --- FUNKCJA ŁADUJĄCA KOLEJNE PODOBNE POSTY ---
+  const loadMoreSimilarPosts = async () => {
+    if (isFetchingMore || !hasMore || !lastDoc) return;
+    setIsFetchingMore(true);
+
+    try {
+      let q;
+      if (searchKeys.length > 0) {
+        q = query(
+          collection(db, 'posts'),
+          where('searchKeywords', 'array-contains-any', searchKeys),
+          startAfter(lastDoc),
+          limit(POSTS_LIMIT), // Użycie dynamicznego limitu
+        );
+      } else {
+        q = query(
+          collection(db, 'posts'),
+          orderBy('createdAt', 'desc'),
+          startAfter(lastDoc),
+          limit(POSTS_LIMIT), // Użycie dynamicznego limitu
+        );
+      }
+
+      const querySnapshot = await getDocs(q);
+
+      let newPosts = querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        title: doc.data().title,
+        image: doc.data().imageUrl,
+        tags: doc.data().tags || [],
+        imageRatio: doc.data().imageRatio,
+      }));
+
+      newPosts = newPosts.filter((p) => p.id !== id);
+
+      setLastDoc(querySnapshot.docs[querySnapshot.docs.length - 1] || null);
+      setHasMore(querySnapshot.docs.length === POSTS_LIMIT);
+      setSimilarPosts((prev) => [...prev, ...newPosts]);
+    } catch (error) {
+      console.error('Błąd przy doładowywaniu podobnych postów:', error);
+    } finally {
+      setIsFetchingMore(false);
+    }
+  };
 
   const ToggleLike = async () => {
     if (!currentUser) {
@@ -194,14 +246,9 @@ function PostPage() {
     }
   };
 
-  // --- NOWE: Funkcja usuwająca post ---
-  // --- ZAKTUALIZOWANA: Funkcja usuwająca post ---
   const handleDeletePost = async () => {
-    // window.confirm już tu nie ma, bo modal zarządza potwierdzeniem
-
     setIsDeleting(true);
     try {
-      // 1. Usuwamy zdjęcie z Storage
       if (post.imageUrl) {
         try {
           const imageRef = ref(storage, post.imageUrl);
@@ -214,17 +261,14 @@ function PostPage() {
         }
       }
 
-      // 2. Usuwamy dokument z bazy
       await deleteDoc(doc(db, 'posts', post.id));
 
-      // Zamykamy modal przed wyjściem (opcjonalne, bo i tak robimy navigate)
       setShowDeleteModal(false);
       navigate('/');
     } catch (error) {
       console.error('Błąd podczas usuwania posta:', error);
       alert('Wystąpił błąd. Nie udało się usunąć posta.');
       setIsDeleting(false);
-      // Jeśli wystąpił błąd, zamykamy modal, żeby użytkownik mógł spróbować znowu
       setShowDeleteModal(false);
     }
   };
@@ -252,19 +296,16 @@ function PostPage() {
           <div
             className="post-image-box relative mx-auto mt-2 flex-shrink-0 overflow-hidden rounded-[20px] bg-[#DBDBDB50] lg:mx-0 lg:mt-0 lg:px-0"
             style={{
-              // Przekazujemy dwie wartości dla naszej matematyki w CSS
               '--original-ratio': post.imageRatio || 1,
               '--inverse-ratio': 1 / (post.imageRatio || 1),
             }}
           >
             <img
               src={post.imageUrl}
-              // ZMIANA: absolute inset-0 sprawia, że obrazek wypełnia pudełko, ale go NIE ROZPYCHA
               className="absolute inset-0 h-full w-full object-cover"
               alt={post.title}
             />
 
-            {/* PŁYWAJĄCY PRZYCISK USUWANIA NA ZDJĘCIU */}
             {currentUser && currentUser.uid === post.authorData.authorId && (
               <button
                 onClick={() => setShowDeleteModal(true)}
@@ -353,11 +394,20 @@ function PostPage() {
               Similar Posts:
             </span>
           </div>
+
           <PostGrid
             items={similarPosts}
             deviceType={deviceType}
             desktopColumns={5}
             colMaxWidth="lg:max-w-[320px]"
+          />
+
+          {/* TRIGGER DO INFINITE SCOLL W PODOBNYCH POSTACH */}
+          <InfiniteScrollTrigger
+            hasMore={hasMore}
+            isLoading={isLoading}
+            isFetchingMore={isFetchingMore}
+            onLoadMore={loadMoreSimilarPosts}
           />
         </div>
       )}

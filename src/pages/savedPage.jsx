@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 
 import { db } from '../firebase';
 import {
@@ -11,7 +11,7 @@ import {
 } from 'firebase/firestore';
 
 import PostGrid from '../components/postGrid';
-
+import InfiniteScrollTrigger from '../components/infiniteScrollTrigger'; // Upewnij się co do wielkości liter w nazwie pliku u siebie
 import useDeviceType from '../components/deviceType';
 import { useAuth } from '../context/AuthContext';
 
@@ -21,6 +21,12 @@ function SavedPage() {
   const deviceType = useDeviceType();
 
   const { currentUser } = useAuth();
+
+  // NOWE STANY DO PAGINACJI
+  const [allSavedIds, setAllSavedIds] = useState([]); // Trzymamy wszystkie "paragony" z bazy
+  const [hasMore, setHasMore] = useState(true);
+  const [isFetchingMore, setIsFetchingMore] = useState(false);
+  const POSTS_LIMIT = 15;
 
   useEffect(() => {
     const fetchLikedPosts = async () => {
@@ -44,16 +50,19 @@ function SavedPage() {
         // Wyciągamy same ID postów, ułożone od najnowszego polubienia
         const likedPostIds = likesSnap.docs.map((doc) => doc.data().postId);
 
+        // Zapisujemy pełną listę "paragonów" do stanu (dla paginacji w przyszłości)
+        setAllSavedIds(likedPostIds);
+
         // Jeśli tablica jest pusta, przerywamy - nie ma polubionych postów
         if (likedPostIds.length === 0) {
           setItems([]);
+          setHasMore(false);
           setIsLoading(false);
           return;
         }
 
-        // 2. POBIERAMY FAKTYCZNE POSTY Z BAZY
-        // Ucinamy do 30 elementów (limit Firebase dla klauzuli 'in')
-        const safeIds = likedPostIds.slice(0, 30);
+        // 2. POBIERAMY PIERWSZĄ PACZKĘ POSTÓW Z BAZY (Limit: 15)
+        const safeIds = likedPostIds.slice(0, POSTS_LIMIT);
 
         const qPosts = query(
           collection(db, 'posts'),
@@ -62,7 +71,7 @@ function SavedPage() {
         const postsSnap = await getDocs(qPosts);
 
         // Firebase operator 'in' nie gwarantuje zwrócenia wyników w kolejności zapytania.
-        // Dlatego zapisujemy posty do mapy, a potem układamy je ręcznie według kolejności "paragonów".
+        // Dlatego zapisujemy posty do mapy, a potem układamy je ręcznie według kolejności.
         const postsMap = {};
         postsSnap.docs.forEach((doc) => {
           const data = doc.data();
@@ -79,6 +88,9 @@ function SavedPage() {
         const sortedPosts = safeIds.map((id) => postsMap[id]).filter(Boolean);
 
         setItems(sortedPosts);
+
+        // Sprawdzamy czy w "szafie" zostało jeszcze więcej IDków na później
+        setHasMore(likedPostIds.length > POSTS_LIMIT);
       } catch (error) {
         console.error('Błąd przy pobieraniu polubionych postów: ', error);
       } finally {
@@ -88,6 +100,58 @@ function SavedPage() {
 
     fetchLikedPosts();
   }, [currentUser]);
+
+  // FUNKCJA DOCIĄGAJĄCA KOLEJNE POSTY
+  const loadMorePosts = async () => {
+    if (isFetchingMore || !hasMore) return;
+    setIsFetchingMore(true);
+
+    // Bierzemy kolejną paczkę IDków (od obecnej długości + 15 kolejnych)
+    const currentLength = items.length;
+    const nextIds = allSavedIds.slice(
+      currentLength,
+      currentLength + POSTS_LIMIT,
+    );
+
+    if (nextIds.length === 0) {
+      setHasMore(false);
+      setIsFetchingMore(false);
+      return;
+    }
+
+    try {
+      const qPosts = query(
+        collection(db, 'posts'),
+        where(documentId(), 'in', nextIds),
+      );
+      const postsSnap = await getDocs(qPosts);
+
+      const postsMap = {};
+      postsSnap.docs.forEach((doc) => {
+        const data = doc.data();
+        postsMap[doc.id] = {
+          id: doc.id,
+          title: data.title,
+          image: data.imageUrl,
+          tags: data.tags,
+          imageRatio: data.imageRatio,
+        };
+      });
+
+      // Znowu ręczne sortowanie, aby zgadzało się z czasem lajkowania
+      const sortedPosts = nextIds.map((id) => postsMap[id]).filter(Boolean);
+
+      // Dodajemy nową paczkę do istniejących postów
+      setItems((prev) => [...prev, ...sortedPosts]);
+
+      // Sprawdzamy czy zostało jeszcze coś do pobrania
+      setHasMore(allSavedIds.length > currentLength + nextIds.length);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsFetchingMore(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -111,6 +175,13 @@ function SavedPage() {
         items={items}
         deviceType={deviceType}
         emptyMessage="You haven't liked any posts yet."
+      />
+
+      <InfiniteScrollTrigger
+        hasMore={hasMore}
+        isLoading={isLoading}
+        isFetchingMore={isFetchingMore}
+        onLoadMore={loadMorePosts}
       />
     </main>
   );
