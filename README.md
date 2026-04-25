@@ -1,9 +1,10 @@
-<a href="https://boardly-66b86.web.app/">
-  <p align="center">
-    <img height=80 src="https://github.com/kzagrodzki/boardly/blob/master/public/icons/logo.svg"/>
-  </p>
-</a>
-<h1 align="center">Boardly - Modern Image Sharing Platform</h1>
+<div align="center">
+  <a href="https://boardly-66b86.web.app/">
+    <img height="80" src="https://raw.githubusercontent.com/TWÓJ_NICK/boardly/master/public/icons/logo.svg" alt="Boardly Logo" />
+  </a>
+
+  <h1>Boardly - Modern Image Sharing Platform</h1>
+</div>
 
 # Stack
 
