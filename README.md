@@ -1,5 +1,5 @@
 <a href="https://boardly-66b86.web.app/">
-  <p>
+  <p align="center">
     <img height=80 src="https://github.com/kzagrodzki/boardly/blob/master/public/icons/logo.svg"/>
   </p>
 </a>
@@ -36,18 +36,3 @@ Boardly is a fully responsive, full-stack application inspired by Pinterest. It 
 - **Dynamic Masonry Grid:** A fluid layout that perfectly adapts to mobile, tablet, and desktop screens.
 - **Image Optimization:** Automated cloud-side resizing and WebP conversion for lightning-fast loading speeds.
 - **Interactivity:** Secure user authentication, liking posts, saving collections, and cascading deletions.
-
----
-
-# Branches
-
-- `main` - Main development branch. Please open Pull Requests against this branch.
-- `prod` - This branch reflects the current live version hosted on Firebase.
-
----
-
-# Contributions
-
-If you feel confident with the stack listed above and want to help improve Boardly (e.g., migrating to Next.js or adding new features), feel free to contribute!
-
-Please open an issue first to discuss what you would like to work on before submitting a Pull Request.
