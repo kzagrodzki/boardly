@@ -1,70 +1,58 @@
-# Getting Started with Create React App
+# 📌 Boardly - Modern Pinterest Clone
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com/)
 
-## Available Scripts
+Boardly is a fully responsive, full-stack image sharing platform inspired by Pinterest. It allows users to discover, upload, and save images, utilizing a modern tech stack focused on performance, security, and seamless user experience.
 
-In the project directory, you can run:
+🔗 **[Live Demo: Zobacz projekt tutaj](TUTAJ_WKLEJ_LINK_DO_FIREBASE_HOSTING)**
 
-### `npm start`
+---
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## 📸 Sneak Peek
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+_(TUTAJ DODAJ SCREENY LUB GIFA)_
 
-### `npm test`
+> **Pro Tip:** Użyj programu np. ScreenToGif, aby nagrać 10-sekundowego GIFa pokazującego logowanie, scrollowanie strony i dodawanie posta. To robi największe wrażenie!
+> `![Boardly Demo](link_do_gife_lub_screena)`
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+---
 
-### `npm run build`
+## ✨ Key Features
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- **Authentication:** Secure user login and registration using Firebase Auth (Google & Email).
+- **Dynamic Masonry Layout:** Fully responsive grid system adapting to different screen sizes and device types.
+- **Image Optimization (Under the hood):** \* Automated cloud-side image resizing via Firebase Extensions.
+  - WebP format enforcement for lightning-fast loading.
+  - Lazy loading & `fetchpriority` optimizations for perfect Core Web Vitals (LCP).
+- **Advanced Security:** \* Strict Firebase Security Rules.
+  - Enterprise-grade **Firebase App Check (reCAPTCHA v3)** implemented to prevent billing fraud and bot traffic.
+- **Interactions:** Like system, saving posts, and deleting own posts (including cascading cloud storage cleanup).
+- **Performance:** React Lazy Loading (Code Splitting) and optimized asset caching.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+---
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## 🛠️ Tech Stack
 
-### `npm run eject`
+- **Frontend:** React.js, React Router, Tailwind CSS
+- **Backend as a Service (BaaS):** Firebase (Firestore, Storage, Authentication, Hosting)
+- **Performance/Security Tools:** Firebase App Check, Firebase Resize Images Extension, Lighthouse
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+---
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## 🚀 Getting Started (Local Setup)
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Chcesz uruchomić ten projekt lokalnie na swoim komputerze? Postępuj zgodnie z poniższymi krokami.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+### Prerequisites
 
-## Learn More
+- Node.js installed
+- Firebase account and a new Firebase Project
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### Installation
 
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+1. Clone the repository:
+   ```bash
+   git clone [https://github.com/TWOJ_NICK/boardly.git](https://github.com/TWOJ_NICK/boardly.git)
+   ```
