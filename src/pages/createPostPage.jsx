@@ -104,7 +104,7 @@ function CreatePostPage() {
         authorPhoto: currentUser.photoURL || '',
       });
 
-      navigate(`/post/${docRef.id}`);
+      navigate(`/profile`);
     } catch (error) {
       // console.error('Error creating post: ', error);
       setIsSubmitting(false);
