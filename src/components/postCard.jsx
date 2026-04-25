@@ -18,12 +18,12 @@ function PostCard({ id, title, image, deviceType, imageRatio }) {
   const getThumbnailUrl = (originalUrl) => {
     if (!originalUrl) return '';
 
-    // 1. Dodajemy sufiks z wymiarami (_350x9999) do nazwy pliku
-    let url = originalUrl.replace(/(\.[\w\d]+)(\?.*)?$/i, '_350x9999$1$2');
+    // Zastępujemy oryginalne rozszerzenie (np. .jpg, .png) sufiksem i wymuszamy .webp
+    // Zostawiamy $2, czyli wszystkie parametry z tokenem (np. ?alt=media&token=...)
+    let url = originalUrl.replace(/(\.[\w\d]+)(\?.*)?$/i, '_350x9999.webp$2');
 
-    // 2. Wstrzykujemy nowy folder do ścieżki
-    // Zamieniamy 'posts/' (posts%2F) na 'posts/thumbnails/' (posts%2Fthumbnails%2F)
-    url = url.replace('posts%2F', 'posts%2Fthumbnails%2F');
+    // Usunęliśmy linijkę z 'thumbnails', ponieważ wtyczka zapisuje
+    // teraz miniaturki bezpośrednio w głównym folderze 'posts/'
 
     return url;
   };

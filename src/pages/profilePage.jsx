@@ -137,7 +137,7 @@ function ProfilePage() {
       setHasMore(postsSnap.docs.length === POSTS_LIMIT);
       setItems((prev) => [...prev, ...newPosts]);
     } catch (error) {
-      console.error('Błąd przy doładowywaniu:', error);
+      // console.error('Błąd przy doładowywaniu:', error);
     } finally {
       setIsFetchingMore(false);
     }
@@ -176,7 +176,7 @@ function ProfilePage() {
 
       setItems(postsData);
     } catch (error) {
-      console.error('Błąd przy pobieraniu danych: ', error);
+      // console.error('Błąd przy pobieraniu danych: ', error);
     } finally {
       setIsLoading(false);
     }
@@ -212,7 +212,7 @@ function ProfilePage() {
       const fetchedUsers = snap.docs.map((doc) => doc.data());
       setModalUsers(fetchedUsers);
     } catch (error) {
-      console.error('Błąd podczas pobierania listy użytkowników:', error);
+      // console.error('Błąd podczas pobierania listy użytkowników:', error);
     } finally {
       setIsModalLoading(false);
     }
@@ -241,7 +241,7 @@ function ProfilePage() {
       setIsCropModalOpen(false);
       setImageToCrop(null);
     } catch (e) {
-      console.error('Błąd podczas kadrowania zdjęcia:', e);
+      // console.error('Błąd podczas kadrowania zdjęcia:', e);
     }
   };
 
@@ -280,7 +280,7 @@ function ProfilePage() {
             const oldPhotoRef = ref(storage, currentUser.photoURL);
             await deleteObject(oldPhotoRef);
           } catch (error) {
-            console.log('Stare zdjęcie nie istnieje lub błąd usuwania:', error);
+            // console.log('Stare zdjęcie nie istnieje lub błąd usuwania:', error);
           }
         }
 
@@ -312,7 +312,7 @@ function ProfilePage() {
 
       window.location.reload();
     } catch (error) {
-      console.error('Błąd podczas aktualizacji profilu:', error);
+      // console.error('Błąd podczas aktualizacji profilu:', error);
       setError('An error occurred while saving.');
       setIsSaving(false);
     }

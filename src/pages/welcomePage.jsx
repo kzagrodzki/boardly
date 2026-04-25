@@ -91,8 +91,6 @@ const categories = [
 function WelcomePage() {
   const { currentUser } = useAuth();
 
-  console.log(currentUser);
-
   const mainRef = useRef(null);
   const isScrolling = useRef(false);
   const currentSection = useRef(0);
@@ -136,6 +134,29 @@ function WelcomePage() {
         block: 'start',
       });
 
+      setTimeout(() => {
+        isScrolling.current = false;
+      }, 1000);
+    }
+  };
+
+  const scrollToDiscover = () => {
+    if (isScrolling.current) return;
+
+    const sections = mainRef.current.querySelectorAll('.snap-section');
+    // Sekcja "Discover new ideas" to zawsze indeks 1
+    const discoverSection = sections[1];
+
+    if (discoverSection) {
+      isScrolling.current = true;
+      currentSection.current = 1; // Ustawiamy licznik na drugą sekcję
+
+      discoverSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+
+      // Blokada kółka myszy na czas trwania animacji (1 sekunda)
       setTimeout(() => {
         isScrolling.current = false;
       }, 1000);
@@ -280,7 +301,11 @@ function WelcomePage() {
               className="flex w-full justify-center bg-[linear-gradient(to_top,rgba(255,255,255,0.9)_20%,rgba(255,255,255,0)_100%)] pb-2 pt-56 font-Outfit text-[35px] font-bold transition-all duration-300"
               style={{ color: categoryColor }}
             >
-              <button className="hidden justify-self-end lg:flex" type="button">
+              <button
+                onClick={scrollToDiscover}
+                className="hidden justify-self-end lg:flex"
+                type="button"
+              >
                 See how it works
               </button>
             </div>
@@ -389,84 +414,75 @@ function WelcomePage() {
           </div>
         </section>
 
-        {/* SEKCJA 4 & FOOTER */}
-        <div className="snap-section relative flex min-h-screen flex-col overflow-hidden bg-[#fafafa]">
-          {/* Subtelne rozmyte tła (blobs) dla nowoczesnego efektu */}
-          <div className="absolute -left-32 bottom-20 h-96 w-96 rounded-full bg-[#e60023]/5 blur-3xl lg:h-[500px] lg:w-[500px]"></div>
-          <div className="absolute -right-32 top-20 h-96 w-96 rounded-full bg-[#620a85]/10 blur-3xl lg:h-[500px] lg:w-[500px]"></div>
+        <div className="snap-section relative flex h-screen w-full flex-col justify-between overflow-x-clip bg-white px-6 pt-20 sm:px-12 lg:px-24">
+          <div className="pointer-events-none absolute -left-32 bottom-20 h-96 w-96 rounded-full bg-[#e60023]/5 blur-3xl lg:h-[500px] lg:w-[500px]"></div>
+          <div className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-[#620a85]/5 blur-3xl lg:h-[500px] lg:w-[500px]"></div>
 
-          <section className="flex flex-grow flex-col justify-center bg-white px-6 text-center">
-            <div className="mx-auto items-center">
-              <p className="mb-12 text-base font-light text-gray-500 md:text-xl lg:text-3xl">
+          <section className="z-10 mx-auto flex w-full max-w-[1000px] flex-grow flex-col justify-center text-center">
+            <div className="flex flex-col gap-8">
+              <a
+                href="https://github.com/kzagrodzki/boardly"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-Outfit text-6xl font-bold tracking-tight text-gray-900 transition-colors duration-300 hover:text-[#620a85] lg:text-9xl"
+              >
+                Boardly.
+              </a>
+
+              <p className="mx-auto max-w-2xl text-lg font-light leading-relaxed text-gray-600 lg:text-2xl">
+                A conceptual application inspired by{' '}
                 <a
-                  className="font-bold text-[#620a85]"
-                  href="https://github.com/kzagrodzki/boardly"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Boardly{' '}
-                </a>
-                is an application inspired by
-                <a
-                  className="font-bold text-[#e60023]"
+                  className="font-medium text-[#e60023] transition-opacity hover:opacity-80"
                   href="https://www.pinterest.com"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  {' '}
-                  Pinterest.
+                  Pinterest
                 </a>
+                .
                 <br />
-                Built with React, Tailwind CSS and Firebase.
-                <br />
-                Made for
+                Built from scratch with{' '}
+                <span className="font-medium text-gray-900">
+                  React, Tailwind CSS
+                </span>{' '}
+                and <span className="font-medium text-gray-900">Firebase</span>.
+              </p>
+
+              <div className="mt-4">
                 <a
-                  className="font-bold text-[#620a85]"
                   href="https://github.com/kzagrodzki"
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="font-Outfit text-lg font-medium text-gray-400 transition-colors hover:text-[#620a85]"
                 >
-                  {' '}
-                  @kzagrodzki
+                  Made by @kzagrodzki
                 </a>
-                `s portfolio.
-              </p>
+              </div>
             </div>
           </section>
 
-          <footer className="bg-gray-50 py-5 text-center font-Outfit text-sm text-gray-400">
-            <p className="text-sm text-gray-400">
-              &copy; {new Date().getFullYear()} Boardly made by
+          <footer className="z-10 mx-auto flex w-full max-w-[1400px] flex-col items-center justify-between gap-4 border-t border-gray-100 py-6 font-Outfit text-xs text-gray-400 sm:text-sm md:flex-row">
+            <p>&copy; {new Date().getFullYear()} Kacper Zagrodzki.</p>
+            <p className="text-center md:text-right">
+              Imagery sourced from{' '}
               <a
-                className="font-bold text-[#620a85]"
-                href="https://github.com/kzagrodzki"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {' '}
-                @kzagrodzki
-              </a>
-            </p>
-            <p className="px-4 text-xs text-gray-400 sm:text-sm">
-              Photos come from:
-              <a
-                className="font-bold"
                 href="https://www.pexels.com"
                 target="_blank"
                 rel="noopener noreferrer"
+                className="transition-colors hover:text-gray-600"
               >
-                {' '}
-                pexels
+                Pexels
               </a>
+              ,{' '}
               <a
-                className="font-bold"
                 href="https://www.unsplash.com"
                 target="_blank"
                 rel="noopener noreferrer"
+                className="transition-colors hover:text-gray-600"
               >
-                , unsplash{' '}
-              </a>
-              and my private collection.
+                Unsplash
+              </a>{' '}
+              & private collections.
             </p>
           </footer>
         </div>
@@ -545,13 +561,11 @@ function WelcomePage() {
         className={`absolute bottom-[12.5vh] left-0 right-0 z-10 flex h-[50vh] justify-center gap-1 px-1 lg:bottom-[-2vh] lg:h-[60vh] lg:gap-2 lg:px-2 2xl:h-[75vh] ${isChanging ? 'animate-fadeDown' : 'animate-fadeUp'}`}
       >
         {images1.map((src, i) => {
-          // Ucinamy 6. i 7. kolumnę na tablecie
           if (i >= 5 && deviceType === 'tablet') return null;
 
           if (i < halfwayPoint) topPadding += 90;
           else topPadding -= 90;
 
-          // Odzyskujemy 4 obcięte zdjęcia i przypisujemy do odpowiednich kolumn
           let extraImage = null;
           if (deviceType === 'tablet') {
             if (i === 0) extraImage = images1[5]; // Do 1. kolumny

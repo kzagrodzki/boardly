@@ -67,7 +67,7 @@ function UserPage() {
         const userSnap = await getDocs(qUser);
 
         if (userSnap.empty) {
-          console.error('Nie znaleziono takiego użytkownika!');
+          // console.error('Nie znaleziono takiego użytkownika!');
           setUserData(null);
           setIsLoading(false);
           return;
@@ -114,7 +114,7 @@ function UserPage() {
 
         setItems(postsData);
       } catch (error) {
-        console.error('Błąd przy pobieraniu danych: ', error);
+        // console.error('Błąd przy pobieraniu danych: ', error);
       } finally {
         setIsLoading(false);
       }
@@ -148,7 +148,7 @@ function UserPage() {
       setHasMore(querySnapshot.docs.length === POSTS_LIMIT);
       setItems((prev) => [...prev, ...newPosts]);
     } catch (error) {
-      console.error(error);
+      // console.error(error);
     } finally {
       setIsFetchingMore(false);
     }
@@ -191,7 +191,7 @@ function UserPage() {
         }));
       }
     } catch (error) {
-      console.error('Błąd podczas zmiany statusu obserwacji:', error);
+      // console.error('Błąd podczas zmiany statusu obserwacji:', error);
     } finally {
       setIsFollowLoading(false);
     }
@@ -227,7 +227,7 @@ function UserPage() {
       const fetchedUsers = snap.docs.map((doc) => doc.data());
       setModalUsers(fetchedUsers);
     } catch (error) {
-      console.error('Błąd podczas pobierania listy użytkowników:', error);
+      // console.error('Błąd podczas pobierania listy użytkowników:', error);
     } finally {
       setIsModalLoading(false);
     }

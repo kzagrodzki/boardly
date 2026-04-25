@@ -69,7 +69,7 @@ function Navbar() {
       setIsDropdownOpen(false);
       navigate('/');
     } catch (error) {
-      console.error('Błąd podczas wylogowywania:', error);
+      // console.error('Błąd podczas wylogowywania:', error);
     }
   };
 
@@ -154,6 +154,8 @@ function Navbar() {
               <img
                 src={currentUser?.photoURL || '/icons/defaultProfilePic.svg'}
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                width={40}
+                height={40}
                 className={`h-10 w-10 cursor-pointer transition-opacity hover:opacity-80 ${currentUser ? 'rounded-full' : ''}`}
                 alt="profile"
               />
@@ -216,6 +218,8 @@ function Navbar() {
               <NavLink to="/home">
                 <img
                   src="/icons/homeIcon.svg"
+                  width={32}
+                  height={32}
                   className="w-8 cursor-pointer"
                   alt="home"
                 />
@@ -224,6 +228,8 @@ function Navbar() {
               <button onClick={() => setIsMobileSearchOpen(true)}>
                 <img
                   src="/icons/searchIcon.svg"
+                  width={32}
+                  height={32}
                   className="w-8 cursor-pointer"
                   alt="search"
                 />
@@ -240,6 +246,8 @@ function Navbar() {
                 >
                   <img
                     src="/icons/addIcon.svg"
+                    width={32}
+                    height={32}
                     className="w-8 cursor-pointer transition-transform active:scale-90"
                     alt="create"
                   />
@@ -304,6 +312,8 @@ function Navbar() {
                   src="/icons/heartOutline.svg"
                   className="w-8 cursor-pointer"
                   alt="saved"
+                  width={32}
+                  height={32}
                 />
               </NavLink>
 
@@ -313,6 +323,8 @@ function Navbar() {
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                   className="h-8 w-8 cursor-pointer rounded-full shadow-sm"
                   alt="profile"
+                  width={32}
+                  height={32}
                 />
 
                 {isDropdownOpen && (

@@ -23,8 +23,10 @@ import {
 
 import PostGrid from '../components/postGrid';
 import useDeviceType from '../components/deviceType';
+
 import { useAuth } from '../context/AuthContext';
 
+import AuthModal from '../components/AuthModal'; // <--- DODAJ TO
 import DeletePostModal from '../components/deletePostModal';
 import InfiniteScrollTrigger from '../components/infiniteScrollTrigger'; // <-- Nasz nowy komponent do paginacji
 
@@ -41,6 +43,8 @@ function PostPage() {
   const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [isLikeLoading, setIsLikeLoading] = useState(false);
+
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -75,7 +79,7 @@ function PostPage() {
         const docSnap = await getDoc(docRef);
 
         if (!docSnap.exists()) {
-          console.error('Nie znaleziono takiego dokumentu!');
+          // console.error('Nie znaleziono takiego dokumentu!');
           setIsLoading(false);
           return;
         }
@@ -145,15 +149,42 @@ function PostPage() {
           setSimilarPosts(fallbackPosts.filter((p) => p.id !== id));
         }
       } catch (error) {
-        console.error('Błąd podczas pobierania posta:', error);
+        // console.error('Błąd podczas pobierania posta:', error);
       } finally {
         setIsLoading(false);
+        // console.log('test');
+
+        // console.log(getOptimizedImageUrl(post.imageUrl, deviceType));
       }
     };
 
     fetchPostData();
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, currentUser]); // Omijamy POSTS_LIMIT w zależnościach, aby nie wywoływać re-fetchu przy resize okna
+
+  const getOptimizedImageUrl = (originalUrl, deviceType) => {
+    if (!originalUrl) return '';
+
+    // Wybieramy odpowiedni sufiks na podstawie urządzenia
+    let suffix = '_1000x1000'; // Domyślnie desktop
+
+    if (deviceType === 'mobile') {
+      suffix = '_400x700';
+    } else if (deviceType === 'tablet') {
+      suffix = '_800x800';
+    }
+
+    // POPRAWKA: Wymuszamy rozszerzenie .webp (zgodnie z tym co generuje wtyczka)
+    // Zamiast $1 (stare rozszerzenie), wpisujemy .webp
+    let url = originalUrl.replace(/(\.[\w\d]+)(\?.*)?$/i, `${suffix}.webp$2`);
+
+    // POPRAWKA: Linia poniżej musi być zakomentowana,
+    // bo miniaturki są w folderze posts/, a nie posts/thumbnails/
+    // url = url.replace('posts%2F', 'posts%2Fthumbnails%2F');
+
+    return url;
+  };
 
   // --- FUNKCJA ŁADUJĄCA KOLEJNE PODOBNE POSTY ---
   const loadMoreSimilarPosts = async () => {
@@ -194,7 +225,7 @@ function PostPage() {
       setHasMore(querySnapshot.docs.length === POSTS_LIMIT);
       setSimilarPosts((prev) => [...prev, ...newPosts]);
     } catch (error) {
-      console.error('Błąd przy doładowywaniu podobnych postów:', error);
+      // console.error('Błąd przy doładowywaniu podobnych postów:', error);
     } finally {
       setIsFetchingMore(false);
     }
@@ -202,7 +233,7 @@ function PostPage() {
 
   const ToggleLike = async () => {
     if (!currentUser) {
-      alert('Please log in to like this post.');
+      setIsAuthModalOpen(true);
       return;
     }
 
@@ -240,7 +271,7 @@ function PostPage() {
         setLikeCount((prev) => prev + 1);
       }
     } catch (error) {
-      console.error('Błąd podczas lajkowania posta:', error);
+      // console.error('Błąd podczas lajkowania posta:', error);
     } finally {
       setIsLikeLoading(false);
     }
@@ -250,23 +281,42 @@ function PostPage() {
     setIsDeleting(true);
     try {
       if (post.imageUrl) {
-        try {
-          const imageRef = ref(storage, post.imageUrl);
-          await deleteObject(imageRef);
-        } catch (storageError) {
-          console.error(
-            'Błąd Storage (ignorujemy, jeśli pliku nie ma):',
-            storageError,
+        // 1. Definiujemy wszystkie sufiksy z Twojej wtyczki
+        const suffixes = ['_350x9999', '_400x700', '_800x800', '_1000x1000'];
+
+        // 2. Dodajemy oryginalny link do listy usunięć (na wszelki wypadek, gdyby to było np. stare zdjęcie)
+        const urlsToDelete = [post.imageUrl];
+
+        // 3. Generujemy linki do miniaturek .webp (podobnie jak w getOptimizedImageUrl)
+        suffixes.forEach((suffix) => {
+          const thumbUrl = post.imageUrl.replace(
+            /(\.[\w\d]+)(\?.*)?$/i,
+            `${suffix}.webp$2`,
           );
-        }
+          urlsToDelete.push(thumbUrl);
+        });
+
+        // 4. Tworzymy tablicę obietnic (Promises), aby usunąć wszystkie 5 plików równolegle!
+        const deletePromises = urlsToDelete.map(async (url) => {
+          try {
+            const imageRef = ref(storage, url);
+            await deleteObject(imageRef);
+          } catch (storageError) {
+            // Ciche ignorowanie błędu - jeśli plik (np. oryginał) został już wcześniej usunięty
+            // przez wtyczkę, nie chcemy blokować usuwania reszty plików i posta.
+          }
+        });
+
+        // Czekamy, aż Firebase spróbuje usunąć wszystkie pliki
+        await Promise.all(deletePromises);
       }
 
+      // 5. Na koniec usuwamy sam dokument posta z bazy Firestore
       await deleteDoc(doc(db, 'posts', post.id));
 
       setShowDeleteModal(false);
       navigate('/');
     } catch (error) {
-      console.error('Błąd podczas usuwania posta:', error);
       alert('Wystąpił błąd. Nie udało się usunąć posta.');
       setIsDeleting(false);
       setShowDeleteModal(false);
@@ -301,7 +351,8 @@ function PostPage() {
             }}
           >
             <img
-              src={post.imageUrl}
+              src={getOptimizedImageUrl(post.imageUrl, deviceType)}
+              fetchPriority="high"
               className="absolute inset-0 h-full w-full object-cover"
               alt={post.title}
             />
@@ -418,6 +469,11 @@ function PostPage() {
         onConfirm={handleDeletePost}
         isDeleting={isDeleting}
         postTitle={post.title}
+      />
+
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
       />
     </main>
   );

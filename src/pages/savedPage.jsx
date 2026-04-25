@@ -14,6 +14,7 @@ import PostGrid from '../components/postGrid';
 import InfiniteScrollTrigger from '../components/infiniteScrollTrigger'; // Upewnij się co do wielkości liter w nazwie pliku u siebie
 import useDeviceType from '../components/deviceType';
 import { useAuth } from '../context/AuthContext';
+import AuthModal from '../components/AuthModal'; // <-- Dodany import modalu
 
 function SavedPage() {
   const [items, setItems] = useState([]);
@@ -27,6 +28,9 @@ function SavedPage() {
   const [hasMore, setHasMore] = useState(true);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const POSTS_LIMIT = 15;
+
+  // STAN DO MODALU LOGOWANIA
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchLikedPosts = async () => {
@@ -92,7 +96,7 @@ function SavedPage() {
         // Sprawdzamy czy w "szafie" zostało jeszcze więcej IDków na później
         setHasMore(likedPostIds.length > POSTS_LIMIT);
       } catch (error) {
-        console.error('Błąd przy pobieraniu polubionych postów: ', error);
+        // console.error('Błąd przy pobieraniu polubionych postów: ', error);
       } finally {
         setIsLoading(false);
       }
@@ -147,7 +151,7 @@ function SavedPage() {
       // Sprawdzamy czy zostało jeszcze coś do pobrania
       setHasMore(allSavedIds.length > currentLength + nextIds.length);
     } catch (error) {
-      console.error(error);
+      // console.error(error);
     } finally {
       setIsFetchingMore(false);
     }
@@ -161,10 +165,27 @@ function SavedPage() {
     );
   }
 
+  // NOWY WIDOK DLA NIEZALOGOWANYCH
   if (!currentUser) {
     return (
-      <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center font-Outfit text-2xl font-bold text-gray-500">
-        Please log in to view your saved ideas.
+      <main className="flex h-[calc(100vh-80px)] w-full items-center justify-center font-Outfit">
+        <div className="flex flex-col items-center gap-4 px-6 text-center">
+          <h1 className="text-3xl font-bold lg:text-4xl">Oops!</h1>
+          <p className="text-xl font-medium text-gray-500">
+            You must be logged in to view your saved ideas.
+          </p>
+          <button
+            onClick={() => setIsAuthModalOpen(true)}
+            className="mt-2 rounded-full bg-[#620a85] px-8 py-3 font-bold text-white transition-all hover:bg-[#50086c] active:scale-95"
+          >
+            Get Started
+          </button>
+        </div>
+
+        <AuthModal
+          isOpen={isAuthModalOpen}
+          onClose={() => setIsAuthModalOpen(false)}
+        />
       </main>
     );
   }

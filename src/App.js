@@ -22,7 +22,6 @@ function App() {
   const [forYouPosts, setForYouPosts] = useState(null);
   const [followingPosts, setFollowingPosts] = useState(null);
 
-  // NOWY STAN SPECJALNIE DLA WYNIKÓW Z CAŁEJ BAZY
   const [searchResults, setSearchResults] = useState(null);
 
   const [isLoading, setIsLoading] = useState(true);
@@ -32,14 +31,12 @@ function App() {
 
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
-  // Pobieramy słowo z linku, ucinamy spacje i zmieniamy na małe litery
 
   const searchKeyword = searchParams.get('search')?.toLowerCase().trim() || '';
 
   const POSTS_LIMIT = deviceType === 'tablet' ? 10 : 8;
   const [isFetchingMore, setIsFetchingMore] = useState(false);
 
-  // Ukryte stany paginacji (nie powodują migania ekranu)
   const paginationInfo = useRef({
     foryou: { lastDoc: null, hasMore: true },
     following: { lastDoc: null, hasMore: true },
@@ -58,6 +55,8 @@ function App() {
         if (searchKeyword !== currentSearchRef.current) {
           currentSearchRef.current = searchKeyword;
           paginationInfo.current.search = { lastDoc: null, hasMore: true };
+
+          setSearchResults(null);
         } else if (searchResults !== null) {
           setIsLoading(false);
           return;
@@ -132,20 +131,28 @@ function App() {
       pag.lastDoc = querySnapshot.docs[querySnapshot.docs.length - 1] || null;
       pag.hasMore = querySnapshot.docs.length === POSTS_LIMIT;
 
-      if (activeKey === 'search')
+      const deduplicate = (prevData, newData) => {
+        if (!prevData) return newData;
+        const existingIds = new Set(prevData.map((p) => p.id));
+        const filtered = newData.filter((p) => !existingIds.has(p.id));
+        return [...prevData, ...filtered];
+      };
+
+      if (activeKey === 'search') {
         setSearchResults((prev) =>
-          isLoadMore ? [...(prev || []), ...postsData] : postsData,
+          isLoadMore ? deduplicate(prev, postsData) : postsData,
         );
-      else if (activeKey === 'foryou')
+      } else if (activeKey === 'foryou') {
         setForYouPosts((prev) =>
-          isLoadMore ? [...(prev || []), ...postsData] : postsData,
+          isLoadMore ? deduplicate(prev, postsData) : postsData,
         );
-      else
+      } else {
         setFollowingPosts((prev) =>
-          isLoadMore ? [...(prev || []), ...postsData] : postsData,
+          isLoadMore ? deduplicate(prev, postsData) : postsData,
         );
+      }
     } catch (error) {
-      console.error('Błąd przy pobieraniu postów: ', error);
+      // console.error('Błąd przy pobieraniu postów: ', error);
     } finally {
       setIsLoading(false);
       setIsFetchingMore(false);
@@ -154,10 +161,8 @@ function App() {
 
   useEffect(() => {
     fetchPosts(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, searchKeyword]);
 
-  // Wybieramy co wyświetlić (wyszukiwanie ma najwyższy priorytet)
   const currentItemsToDisplay = searchKeyword
     ? searchResults
     : activeTab === 'foryou'
@@ -207,7 +212,6 @@ function App() {
         </div>
       )}
 
-      {/* --- ZMIANA: INTELIGENTNY NAGŁÓWEK WYNIKÓW WYSZUKIWANIA --- */}
       {searchKeyword && (
         <div className="mb-7 mt-4 flex w-full flex-col items-center">
           <p className="font-Outfit font-medium text-gray-500">
@@ -220,23 +224,16 @@ function App() {
         </div>
       )}
 
-      {/* RENDEROWANIE POSTÓW */}
-      {currentItemsToDisplay === null ||
-      (isLoading && currentItemsToDisplay.length === 0) ? (
-        // <SkeletonGrid deviceType={deviceType} />
-        <div></div>
-      ) : (
-        <PostGrid
-          items={itemsToMap}
-          deviceType={deviceType}
-          emptyMessage={
-            activeTab === 'following'
-              ? "You aren't following anyone yet."
-              : 'No posts found.'
-          }
-        />
-      )}
-      {/* OTO TWÓJ NOWY KOMPONENT DO INFINITY SCOLLA */}
+      <PostGrid
+        items={itemsToMap}
+        deviceType={deviceType}
+        emptyMessage={
+          activeTab === 'following'
+            ? "You aren't following anyone yet."
+            : 'No posts found.'
+        }
+      />
+
       <InfiniteScrollTrigger
         hasMore={currentHasMore}
         isLoading={isLoading}

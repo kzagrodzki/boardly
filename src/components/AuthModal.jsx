@@ -98,7 +98,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
       onClose();
       navigate('/home');
     } catch (err) {
-      console.error(err);
+      // console.error(err);
       if (
         err.code === 'auth/invalid-credential' ||
         err.code === 'auth/wrong-password'
