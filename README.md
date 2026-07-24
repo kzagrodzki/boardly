@@ -14,7 +14,6 @@
 - React 18
 - Tailwind CSS
 - React Router v6
-- NodeJS
 
 ## Backend as a Service (BaaS)
 
